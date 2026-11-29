@@ -18,6 +18,7 @@ class Alignment:
     ids: tuple[str, ...]
     sequences: tuple[str, ...]
 
+    #change sequence to upper and check vilidity
     def __post_init__(self) -> None:
         ids = tuple(self.ids)
         sequences = tuple(sequence.upper() for sequence in self.sequences)
@@ -97,13 +98,13 @@ def henikoff_weights(alignment: Alignment) -> tuple[float, ...]:
     return tuple(weight / total for weight in weights)
 
 
+"""Yield frequencies conditional on observing a canonical amino acid."""
 def column_profiles(
     alignment: Alignment,
     weights: Sequence[float] | None = None,
     *,
     include_pair_mass: bool = False,
 ) -> Iterator[ColumnProfile]:
-    """Yield frequencies conditional on observing a canonical amino acid."""
     selected = tuple(weights) if weights is not None else (1.0,) * alignment.size
     if len(selected) != alignment.size:
         raise ValueError("provide exactly one weight per aligned sequence")

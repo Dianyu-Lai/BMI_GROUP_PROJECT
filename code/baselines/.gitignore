@@ -5,3 +5,6 @@ __pycache__/
 
 /results/*
 !/results/.gitkeep
+/docs
+/tests
+/data/real
