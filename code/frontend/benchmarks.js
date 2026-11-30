@@ -3,11 +3,11 @@ import { el, linePath, option, svg, valueRange } from "./ui.js";
 const METHODS = {
   v2: "SCAW-RVNE",
   v2_segment_mean: "Segmentation only",
-  fixed_uniform_7: "Uniform window (7 columns)",
+  fixed_uniform_7: "Uniform window size (7 columns)",
   rvne: "Original RVNE",
   shannon: "Shannon",
   kl: "KL divergence",
-  jsd: "Jensen–Shannon divergence",
+  jsd: "Jensen-Shannon divergence",
   blosum62_sop: "BLOSUM62 sum of pairs",
   blosum62_cost: "BLOSUM62 substitution cost",
   adjusted_entropy: "Adjusted entropy",
@@ -62,7 +62,7 @@ function datasetPanel(dataset) {
     row.pattern === "all" && row.method === "v2" && row.metric === "scored_fraction");
   const summary = panel("Dataset",
     table(["Cohort", "Families", "Sequences per family", "Aligned columns", "Composition"], [
-      ["INDELible", total?.n ?? "N/A", 20, "120–145",
+      ["INDELible", total?.n ?? "N/A", 20, "120-145",
         "120 ancestral sites. Two uniformly conserved, two with a central variable block, four with short motifs (3 or 5 sites), and four with three rate tiers (two with indels)."],
     ]),
     el("p", { className: "bench-copy", text: "AUPRC is undefined for the two uniformly conserved families." }));
@@ -94,7 +94,7 @@ function barChart(rows, metric, { titled = false, showCounts = false } = {}) {
       el("span", { text: label }), bar, el("span", { className: "bar-value", text: stat(row.mean) }),
     ]);
   });
-  const tickValues = signed ? ["−1", "−0.5", "0", "0.5", "1"] : ["0", "0.25", "0.5", "0.75", "1"];
+  const tickValues = signed ? ["-1", "-0.5", "0", "0.5", "1"] : ["0", "0.25", "0.5", "0.75", "1"];
   const axis = el("div", { className: "bar-row bar-axis" }, [
     el("span", { text: titled ? "" : LABEL[metric] }),
     el("div", { className: "bar-ticks" }, tickValues.map((text) => el("span", { text }))),
@@ -126,14 +126,16 @@ function methodComparison(data) {
 }
 
 function runtimePanel(data) {
-  if (!data.runtime.length) return panel("Runtime", el("p", { className: "bench-copy", text: "Recorded timings unavailable." }));
-  return panel("Context scoring runtime",
-    table(["Method", "Columns", "Median seconds", "Repeats"],
-      data.runtime.map((row) => [methodLabel(row.method), row.columns, row.seconds.toFixed(6), row.repeats])));
+  const title = "SCAW Context Stage Runtime by Profile Length";
+  if (!data.runtime.length) return panel(title, el("p", { className: "bench-copy", text: "Recorded timings unavailable." }));
+  return panel(title,
+    table(["Profile length (columns)", "Median runtime (ms)", "Timed runs"],
+      data.runtime.map((row) => [row.columns.toLocaleString("en-US"), (row.seconds * 1000).toFixed(3), row.repeats])));
 }
 
 function casePanel(data) {
-  if (!data?.sites?.length) return panel("Case study · UniProt globins",
+  const title = "Effect of MSA method on UniProt Globin Conservation Scores";
+  if (!data?.sites?.length) return panel(title,
     el("p", { className: "bench-copy", text: data?.error ?? "Run MAFFT and ClustalW to generate the P02144 profiles." }));
   const tracks = [["mafft", "MAFFT", "final-line"], ["clustalw", "ClustalW", "raw-line"]];
   const [low, high] = valueRange(data.sites.flatMap((row) => [row.mafft, row.clustalw]));
@@ -154,12 +156,12 @@ function casePanel(data) {
     }),
     ...tracks.map(([key, , style]) => svg("path", { d: linePath(data.sites.map((row) => row[key]), x, y), class: style })),
   ]);
-  return panel("Case study · UniProt globins",
+  return panel(title,
     el("p", { className: "bench-copy", text: `Jointly scored residues: ${data.joint}/${data.sites.length}${data.pearson == null ? "" : ` · Pearson r = ${data.pearson.toFixed(3)}`}` }),
     chart,
     el("div", { className: "case-legend" }, [
       ...tracks.map(([, label, style]) => el("span", {}, [el("i", { className: `line-key ${style}` }), label])),
-      el("span", { text: `P02144 reference residues 1–${data.sites.length}` }),
+      el("span", { text: `P02144 reference residues 1-${data.sites.length}` }),
     ]));
 }
 

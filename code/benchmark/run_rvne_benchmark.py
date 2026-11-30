@@ -21,8 +21,8 @@ from rvne.src.msa_conservation.scoring.rvne import (
     DEFAULT_PARAMETERS, RVNEParameters, SiteProfiles, paper_parameter_grid,
     score_reference, site_profiles,
 )
-from rvne.src.msa_conservation.scoring.rvne_optimized import score_grid, score_optimized
-from rvne.src.msa_conservation.scoring.scaw import (ContextParameters, METHOD_VERSION, context_from_settings, contextual_scores)
+from scaw_rvne.rvne_optimized import score_grid, score_optimized
+from scaw_rvne.scaw import (ContextParameters, METHOD_VERSION, context_from_settings, contextual_scores)
 from .metrics import select_threshold
 from .rvne_evaluation import boundary_metrics, comparator_profiles, correlations, region_iou, site_metrics
 

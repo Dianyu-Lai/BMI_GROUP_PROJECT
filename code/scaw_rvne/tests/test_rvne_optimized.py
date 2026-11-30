@@ -2,9 +2,9 @@ import unittest
 
 import numpy as np
 
-from msa_conservation.msa import Alignment
-from msa_conservation.scoring.rvne import RVNEParameters, score_reference, site_profiles
-from msa_conservation.scoring.rvne_optimized import score_grid, score_optimized
+from rvne.src.msa_conservation.msa import Alignment
+from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, score_reference, site_profiles
+from scaw_rvne.rvne_optimized import score_grid, score_optimized
 
 
 class OptimizedRVNETests(unittest.TestCase):

@@ -15,8 +15,8 @@ from textwrap import wrap
 from time import perf_counter
 from typing import Iterable
 
-from . import rvne_cli
-from .msa import AMINO_ACIDS, GAPS, Alignment, read_fasta, read_fasta_records
+from rvne.src.msa_conservation import rvne_cli
+from rvne.src.msa_conservation.msa import AMINO_ACIDS, GAPS, Alignment, read_fasta, read_fasta_records
 
 
 MAFFT_MODES = {
@@ -205,7 +205,7 @@ def run_comparison(args: argparse.Namespace) -> None:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="msa_conservation.cli real-data", description=__doc__)
+    parser = argparse.ArgumentParser(prog="python -m msa_alignment.real_data", description=__doc__)
     parser.add_argument("--input", type=Path, required=True, help="unaligned protein FASTA")
     parser.add_argument("--output-dir", type=Path, required=True, help="new directory for alignments and scores")
     parser.add_argument("--reference-id", help="first token of the reference FASTA header (default: first sequence)")
@@ -228,3 +228,7 @@ def main(argv=None) -> int:
     except (OSError, ValueError) as exc:
         parser.exit(2, f"error: {exc}\n")
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

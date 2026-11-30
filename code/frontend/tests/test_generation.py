@@ -5,7 +5,6 @@ from io import StringIO
 import json
 import os
 from pathlib import Path
-import sys
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic, sleep
@@ -16,12 +15,11 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import server
-from generation import GenerationError, generate, generation_config, load_generation_options
+from frontend import server
+from frontend.generation import GenerationError, generate, generation_config, load_generation_options
 from data_generation.indelible import Options, find_executable
 from data_generation.rvne_simulation import SCENARIOS, SUPPLEMENTAL_SCENARIOS, simulate
-from msa_conservation.msa import read_fasta
+from rvne.src.msa_conservation.msa import read_fasta
 
 
 class GenerationValidationTests(unittest.TestCase):
@@ -78,17 +76,17 @@ class GenerationValidationTests(unittest.TestCase):
     def test_generated_width_and_file_size_limits(self):
         options = self.options({})
         too_wide = SimpleNamespace(alignment=SimpleNamespace(length=2001))
-        with patch("generation.find_executable", return_value=Path("test.exe")):
-            with patch("generation.simulate", autospec=True, return_value=too_wide):
+        with patch("frontend.generation.find_executable", return_value=Path("test.exe")):
+            with patch("frontend.generation.simulate", autospec=True, return_value=too_wide):
                 with self.assertRaisesRegex(GenerationError, "2001 aligned columns"):
                     generate(options, lambda stage: None, 2000, 1024)
 
             def write_large(simulation, fasta, truth, work):
                 fasta.write_text("A" * 1025, encoding="ascii")
 
-            with patch("generation.simulate", autospec=True, return_value=SimpleNamespace(
+            with patch("frontend.generation.simulate", autospec=True, return_value=SimpleNamespace(
                     alignment=SimpleNamespace(length=240))):
-                with patch("generation.write_simulation", side_effect=write_large):
+                with patch("frontend.generation.write_simulation", side_effect=write_large):
                     with self.assertRaisesRegex(GenerationError, "exceeds 1 MiB"):
                         generate(options, lambda stage: None, 2000, 1024)
 
@@ -99,8 +97,8 @@ class GenerationValidationTests(unittest.TestCase):
             raise ValueError("INDELible exited with status 2")
 
         options = self.options({})
-        with patch("generation.find_executable", return_value=Path("test.exe")):
-            with patch("generation.simulate", autospec=True, side_effect=failed_simulation):
+        with patch("frontend.generation.find_executable", return_value=Path("test.exe")):
+            with patch("frontend.generation.simulate", autospec=True, side_effect=failed_simulation):
                 with self.assertRaisesRegex(GenerationError, "specific simulator error"):
                     generate(options, lambda stage: None, 2000, 1024)
 
@@ -161,8 +159,8 @@ class GenerationHTTPTests(unittest.TestCase):
             self.assertIn("INDELIBLE_BIN", job["error"])
 
     def test_simulator_failure(self):
-        with patch("generation.simulate", autospec=True, side_effect=ValueError("INDELible timed out after 60s")):
-            with patch("generation.find_executable", return_value=Path("test.exe")):
+        with patch("frontend.generation.simulate", autospec=True, side_effect=ValueError("INDELible timed out after 60s")):
+            with patch("frontend.generation.find_executable", return_value=Path("test.exe")):
                 _, job = self.job({})
         self.assertEqual(job["state"], "error")
         self.assertIn("timed out after 60s", job["error"])
@@ -175,7 +173,7 @@ class GenerationHTTPTests(unittest.TestCase):
             release.wait(10)
             raise GenerationError("deliberately stopped test job")
 
-        with patch("server.generate", side_effect=paused):
+        with patch("frontend.server.generate", side_effect=paused):
             status, raw, _ = self.request("/api/generate", {})
             self.assertEqual(status, 202)
             key = json.loads(raw)["id"]

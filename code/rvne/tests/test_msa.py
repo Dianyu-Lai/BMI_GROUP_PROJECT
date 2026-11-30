@@ -1,7 +1,7 @@
 import unittest
 from io import StringIO
 
-from msa_conservation.msa import AA_INDEX, Alignment, column_profiles, henikoff_weights, read_fasta
+from rvne.src.msa_conservation.msa import AA_INDEX, Alignment, column_profiles, henikoff_weights, read_fasta
 
 
 class AlignmentTests(unittest.TestCase):

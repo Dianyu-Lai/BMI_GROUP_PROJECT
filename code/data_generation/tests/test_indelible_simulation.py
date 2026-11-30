@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from benchmarks.run_supplemental_benchmark import load_families
+from benchmark.run_supplemental_benchmark import load_families
 from data_generation.cli import main
 from data_generation.indelible import Options, find_executable
 from data_generation.rvne_simulation import Region, scenario_rates, simulate, write_simulation

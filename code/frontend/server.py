@@ -20,8 +20,8 @@ from zipfile import BadZipFile, ZipFile
 FRONTEND = Path(__file__).resolve().parent
 CODE = FRONTEND.parent
 RVNE = CODE / "rvne"
-RVNE_SRC = RVNE / "src"
-SCAW_RESULTS = RVNE / "results" / "scaw_revision"
+MSA_ALIGNMENT = CODE / "msa_alignment"
+SCAW_RESULTS = CODE / "benchmark" / "results" / "scaw_revision"
 FROZEN = SCAW_RESULTS / "parameters.json"
 # The report also archives legacy cohorts and metrics calibrated on legacy families.
 BENCHMARK_COHORT = "fresh_indelible"
@@ -35,6 +35,7 @@ RESULT_TTL = 30 * 60
 MAX_RESULTS = 12
 STATIC = {
     "/": ("index.html", "text/html"),
+    "/favicon.svg": ("favicon.svg", "image/svg+xml"),
     "/styles.css": ("styles.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
     "/results.js": ("results.js", "text/javascript"),
@@ -51,16 +52,16 @@ SYNTHETIC_EXAMPLES = {
 }
 FASTA_EXAMPLES = {
     "small-alignment": ("Small practice alignment", "aligned", RVNE / "data" / "examples" / "small_alignment.fasta"),
-    "globins": ("UniProt globins · Unaligned", "unaligned", RVNE / "data" / "real" / "globins.fasta"),
+    "globins": ("UniProt globins · Unaligned", "unaligned", MSA_ALIGNMENT / "data" / "real" / "globins.fasta"),
 }
 
-sys.path[:0] = [str(RVNE_SRC), str(CODE)]
+sys.path.insert(0, str(CODE))
 
-from msa_conservation import real_data
-from msa_conservation.msa import read_fasta
-from msa_conservation.scoring.rvne import DEFAULT_PARAMETERS, RVNEParameters
-from msa_conservation.scoring.scaw import ContextParameters, context_from_settings
-from generation import GenerationError, generate, generation_config, load_generation_options
+from frontend.generation import GenerationError, generate, generation_config, load_generation_options
+from msa_alignment import real_data
+from rvne.src.msa_conservation.msa import read_fasta
+from rvne.src.msa_conservation.scoring.rvne import DEFAULT_PARAMETERS, RVNEParameters
+from scaw_rvne.scaw import ContextParameters, context_from_settings
 
 
 def tsv(path):
@@ -110,7 +111,7 @@ def example(key):
 
 
 def globin_case():
-    directory = RVNE / "results" / "globins"
+    directory = MSA_ALIGNMENT / "results" / "globins"
     path = directory / "reference_scores.tsv"
     summary_path = directory / "summary.json"
     if not path.is_file() or not summary_path.is_file():
@@ -251,7 +252,7 @@ def run_scoring(alignment, options, work):
     settings = work / "settings.json"
     real_data.write_fasta(fasta, alignment.ids, alignment.sequences)
     command = [
-        sys.executable, "-m", "msa_conservation.cli", "score", "--input", str(fasta),
+        sys.executable, "-m", "rvne.src.msa_conservation.cli", "score", "--input", str(fasta),
         "--method", options["method"], "--max-gap", str(options["max_gap"]),
         "--output", str(scores), "--settings-output", str(settings),
     ]
@@ -265,7 +266,7 @@ def run_scoring(alignment, options, work):
         command.extend(("--segments-output", str(segments)))
     try:
         process = subprocess.run(
-            command, cwd=RVNE, env={**os.environ, "PYTHONPATH": str(RVNE_SRC), "PYTHONIOENCODING": "utf-8"},
+            command, cwd=CODE, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
             stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=120,
         )
     except subprocess.TimeoutExpired as exc:

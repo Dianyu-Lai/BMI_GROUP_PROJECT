@@ -8,10 +8,10 @@ import unittest
 
 import numpy as np
 
-from benchmarks.rvne_evaluation import average_precision, boundary_metrics, comparator_profiles, correlations
-from msa_conservation.cli import main
-from msa_conservation.msa import Alignment
-from msa_conservation.scoring.rvne import RVNEParameters, score_reference, site_profiles
+from benchmark.rvne_evaluation import average_precision, boundary_metrics, comparator_profiles, correlations
+from rvne.src.msa_conservation.cli import main
+from rvne.src.msa_conservation.msa import Alignment
+from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, score_reference, site_profiles
 
 
 class IntegrationTests(unittest.TestCase):
@@ -19,9 +19,9 @@ class IntegrationTests(unittest.TestCase):
         process = subprocess.run(
             [sys.executable, "-B", "-c",
              "from pathlib import Path; "
-             "import benchmarks.run_benchmark; "
-             "from benchmarks.compare_scaw_baselines import compare; "
-             "compare(Path('rvne/results/scaw_revision'))"],
+             "import benchmark.run_benchmark; "
+             "from benchmark.compare_scaw_baselines import compare; "
+             "compare(Path('benchmark/results/scaw_revision'))"],
             cwd=Path(__file__).resolve().parents[2],
             env={key: value for key, value in os.environ.items() if key != "PYTHONPATH"},
             capture_output=True, text=True, timeout=30,

@@ -12,7 +12,7 @@ import numpy as np
 from data_generation.rvne_simulation import Simulation
 from rvne.src.msa_conservation.msa import read_fasta
 from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, site_profiles
-from rvne.src.msa_conservation.scoring.scaw import context_from_settings
+from scaw_rvne.scaw import context_from_settings
 from .metrics import roc_auc
 from .run_rvne_benchmark import METRICS, Family, evaluation_rows, summarize, write_tsv
 from .rvne_evaluation import region_iou

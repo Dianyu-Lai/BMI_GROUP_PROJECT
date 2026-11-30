@@ -13,8 +13,8 @@ import numpy as np
 
 from .msa import read_fasta
 from .scoring.rvne import DEFAULT_PARAMETERS, RVNEParameters, score_reference, site_profiles
-from .scoring.rvne_optimized import score_optimized
-from .scoring.scaw import (METHODS, METHOD_VERSION, WINDOW_RADIUS,
+from scaw_rvne.rvne_optimized import score_optimized
+from scaw_rvne.scaw import (METHODS, METHOD_VERSION, WINDOW_RADIUS,
                            WeightedIntervals, context_from_settings, contextual_scores,
                            noise_variance, segmentation_penalty)
 

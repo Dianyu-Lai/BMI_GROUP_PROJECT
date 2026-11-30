@@ -1,20 +1,15 @@
 """Exercise the live server adapter and CLI, including exported effective settings."""
 from contextlib import redirect_stderr
-import importlib.util
 from io import StringIO
 import json
 from pathlib import Path
-import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from msa_conservation.cli import main
+from frontend import server
+from rvne.src.msa_conservation.cli import main
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "code/frontend"))
-spec = importlib.util.spec_from_file_location("frontend_server", ROOT / "code/frontend/server.py")
-server = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(server)
 
 
 class ScawInterfaceTests(unittest.TestCase):

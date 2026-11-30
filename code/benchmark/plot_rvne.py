@@ -9,8 +9,8 @@ import numpy as np
 
 from data_generation.rvne_simulation import simulate
 from rvne.src.msa_conservation.scoring.rvne import site_profiles
-from rvne.src.msa_conservation.scoring.rvne_optimized import score_optimized
-from rvne.src.msa_conservation.scoring.scaw import contextual_scores
+from scaw_rvne.rvne_optimized import score_optimized
+from scaw_rvne.scaw import contextual_scores
 
 
 INK = "#19263a"

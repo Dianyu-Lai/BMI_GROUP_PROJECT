@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from msa_conservation.msa import AA_INDEX, Alignment, henikoff_weights
-from msa_conservation.scoring.rvne import (
+from rvne.src.msa_conservation.msa import AA_INDEX, Alignment, henikoff_weights
+from rvne.src.msa_conservation.scoring.rvne import (
     DEFAULT_PARAMETERS, SIZE, RVNEParameters, background, blosum_pair_frequencies,
     density, paper_parameter_grid, relative_entropy, relative_entropy_trace,
     score_reference, similarity, site_profiles,
