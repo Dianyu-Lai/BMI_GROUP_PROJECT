@@ -25,6 +25,7 @@ class ReferenceSiteScore(SiteScore):
     adjusted_entropy_variability: float | None
 
 
+"""Yield site scores in alignment order. Higher means more variable."""
 def score_alignment(
     alignment: Alignment,
     *,
@@ -32,9 +33,8 @@ def score_alignment(
     gap_penalty: float = 0.0,
     reference_baselines: bool = False,
 ) -> Iterator[SiteScore]:
-    """Yield site scores in alignment order. Higher means more variable."""
     if not isfinite(gap_penalty) or gap_penalty < 0:
-        raise ValueError("gap penalty must be finite and nonnegative")
+        raise ValueError("gap penalty must be finite and non-negative")
     background = load_blosum62().background if reference_baselines else None
     profiles = column_profiles(alignment, weights, include_pair_mass=reference_baselines)
     for position, column in enumerate(profiles, start=1):

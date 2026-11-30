@@ -30,7 +30,7 @@ def relative_entropy(frequencies: Sequence[float], background: Sequence[float]) 
 
 
 def jensen_shannon_divergence(frequencies: Sequence[float], background: Sequence[float]) -> float:
-    """Return the equal-weight Jensen–Shannon divergence in bits."""
+    """Return the equal-weight Jensen-Shannon divergence in bits."""
     midpoint = tuple((p + q) / 2 for p, q in zip(frequencies, background, strict=True))
     return (relative_entropy(frequencies, midpoint) + relative_entropy(background, midpoint)) / 2
 

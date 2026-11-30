@@ -84,7 +84,7 @@ def read_fasta(lines: Iterable[str]) -> Alignment:
 
 
 def henikoff_weights(alignment: Alignment) -> tuple[float, ...]:
-    """Sum 1 / (distinct residues × copies of this residue) per valid site."""
+    """Sum 1 / (distinct residues x copies of this residue) per valid site."""
     weights = [0.0] * alignment.size
     for column in zip(*alignment.sequences):
         counts = Counter(residue for residue in column if residue in AA_INDEX)
