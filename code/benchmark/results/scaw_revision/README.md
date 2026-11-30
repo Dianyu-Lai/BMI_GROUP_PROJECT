@@ -1,6 +1,8 @@
 # SCAW benchmark results
 
-SCAW-RVNE is compared with segmentation-only estimates and a uniform seven-column window. All use the same RVNE parameters `(r,s1,s2)=(0,0.1,0)`, column mask and nongap coverage. SCAW uses penalty multiplier 1, radius 3 and center weight 1/2.
+SCAW-RVNE is compared with segmentation-only estimates and a uniform seven-column window. All use the same RVNE parameters `(r,s1,s2)=(0.05,0.25,0.15)`, column mask and nongap coverage. SCAW uses penalty multiplier 1, radius 3 and center weight 1/2.
+
+The RVNE settings maximized the equal-weight mean of Spearman and AUPRC among 56 candidates on the historical validation split. The selected setting achieved mean Spearman 0.827793 and mean AUPRC 0.981839 across 18 eligible validation families. This revision applies the dual-metric selection to the previously evaluated benchmark inputs.
 
 ## INDELible comparison
 
@@ -8,9 +10,9 @@ The browser displays 12 INDELible 1.03 families with 20 sequences and 120 ancest
 
 | Method | Spearman | AUPRC | Boundary F1 ±2 | Region IoU |
 | --- | --- | --- | --- | --- |
-| SCAW-RVNE (`v2`) | 0.6463 (n=10) | 0.8986 (n=10) | 0.4921 (n=12) | 0.5731 (n=12) |
-| Segment mean (`v2_segment_mean`) | 0.7546 (n=8) | 0.6099 (n=10) | 0.4921 (n=12) | 0.5731 (n=12) |
-| Uniform window (`fixed_uniform_7`) | 0.6553 (n=10) | 0.8932 (n=10) | N/A | N/A |
+| SCAW-RVNE (`v2`) | 0.6463 (n=10) | 0.8965 (n=10) | 0.4921 (n=12) | 0.5877 (n=12) |
+| Segment mean (`v2_segment_mean`) | 0.7466 (n=8) | 0.6309 (n=10) | 0.4921 (n=12) | 0.5877 (n=12) |
+| Uniform window (`fixed_uniform_7`) | 0.6551 (n=10) | 0.8882 (n=10) | N/A | N/A |
 
 Undefined single-class or constant-profile cases are excluded separately for each metric; `n` is the eligible family count. Boundary F1 matches boundaries one-to-one within two alignment columns. Region IoU compares labels obtained from coverage-adjusted segment means with site truth.
 
@@ -38,5 +40,6 @@ These timings cover the SCAW context stage only.
 | `inputs.tsv`, `fresh_inputs.zip` | Input fingerprints, alignments, truth labels and simulation metadata. |
 | `validation_sensitivity.tsv`, `validation_summary.tsv` | Penalty sensitivity on validation data. |
 | `runtime.tsv` | Context-stage timing measurements. |
+| `general_tuning_smoke.json`, `verification.json` | Historical records from the initial SCAW v2 revision. |
 
 The [project guide](../../../../README.md#published-baselines) describes the standalone baselines. The results quantify recovery of simulated evolutionary-rate regimes; they do not establish accuracy on experimentally annotated functional sites or broad generalization across phylogenies and alignment errors.

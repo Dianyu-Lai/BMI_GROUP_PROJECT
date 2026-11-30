@@ -23,6 +23,8 @@ from .run_supplemental_benchmark import load_families
 from .rvne_evaluation import boundary_metrics, region_iou, site_metrics
 
 
+STUDY_RVNE = RVNEParameters(r=.05, s1=.25, s2=.15)
+RVNE_SELECTION = "Highest equal-weight mean of Spearman and AUPRC on the historical validation split"
 METRICS = ("spearman", "auroc", "auprc", "sensitivity", "specificity", "scored_fraction",
            "boundary_f1", "boundary_f1_exact", "region_iou", "segments", "false_boundaries",
            "extra_boundaries", "missing_boundaries", "seconds")
@@ -113,9 +115,7 @@ def main():
     except (OSError, ValueError, KeyError) as exc:
         parser.error(str(exc))
     args.output.mkdir(parents=True, exist_ok=False)
-    # Freeze the RVNE values used for this evaluation so removing old SCAW
-    # artifacts does not change the profiles or the benchmark split.
-    rvne = RVNEParameters(r=0., s1=.1, s2=0.)
+    rvne = STUDY_RVNE
     generate = partial(simulate, executable=executable)
     validation = families(BASE_SPECS, VALIDATION, generate)
     thresholds, sensitivity = calibrate(validation, rvne)
@@ -124,7 +124,7 @@ def main():
     parameters = {"context_version": scaw.METHOD_VERSION, "rvne": asdict(rvne),
                   "context": asdict(scaw.ContextParameters()), "thresholds": thresholds,
                   "default_selection": "c=1, radius=3, center=0.5 fixed before test evaluation",
-                  "rvne_source": "Fixed RVNE values from the original training/validation split",
+                  "rvne_source": RVNE_SELECTION,
                   "threshold_source": "24 INDELible 1.03 validation families; calibrated per method",
                   "implementation_sha256": hashlib.sha256(
                       Path(scaw.__file__).read_bytes()).hexdigest(),

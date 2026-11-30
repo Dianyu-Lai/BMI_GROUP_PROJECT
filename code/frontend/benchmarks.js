@@ -173,6 +173,10 @@ export function renderBenchmarks(target, data) {
   const heading = el("div", { className: "page-heading" }, [
     el("h1", { text: "SCAW-RVNE benchmarks" }),
   ]);
+  if (data.rvne) {
+    const { r, s1, s2 } = data.rvne;
+    heading.append(el("p", { text: `RVNE parameters (r / s1 / s2) = ${r} / ${s1} / ${s2}` }));
+  }
   if (!dataset) {
     target.replaceChildren(heading, panel("Benchmark results",
       el("p", { className: "bench-copy", text: "INDELible results are missing. Restore or regenerate the benchmark summary." })),

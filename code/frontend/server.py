@@ -73,6 +73,13 @@ def optional_tsv(path):
     return tsv(path) if path.is_file() else []
 
 
+def study_settings():
+    if not FROZEN.is_file():
+        return None
+    settings = json.loads(FROZEN.read_text(encoding="utf-8"))
+    return {key: settings[key] for key in ("rvne", "context")}
+
+
 def number(value):
     if value in (None, ""):
         return None
@@ -131,6 +138,7 @@ def benchmarks():
     summary = SCAW_RESULTS / "summary.tsv"
     baselines = SCAW_RESULTS / "baseline_summary.tsv"
     runtime = SCAW_RESULTS / "runtime.tsv"
+    settings = study_settings()
     datasets = {}
     for row in optional_tsv(summary):
         if row["cohort"] != BENCHMARK_COHORT or row["metric"] not in BENCHMARK_METRICS:
@@ -156,6 +164,7 @@ def benchmarks():
         case = {"error": "The recorded globin outputs could not be read. Regenerate the MAFFT and ClustalW comparison."}
     return {
         "datasets": datasets,
+        "rvne": settings["rvne"] if settings else None,
         "source": source(summary),
         "baselines": comparison_rows,
         "baseline_source": source(baselines),
@@ -424,9 +433,8 @@ class Handler(BaseHTTPRequestHandler):
             filename, kind = STATIC[self.path]
             self.send_data(200, (FRONTEND / filename).read_bytes(), kind)
         elif self.path == "/api/config":
-            frozen = json.loads(FROZEN.read_text(encoding="utf-8")) if FROZEN.is_file() else None
             self.send_json({"aligners": {name: path is not None for name, path in aligners().items()},
-                            "frozen": {key: frozen[key] for key in ("rvne", "context")} if frozen else None,
+                            "frozen": study_settings(),
                             "defaults": {"rvne": vars(DEFAULT_PARAMETERS), "context": vars(ContextParameters())},
                             "examples": example_labels()})
         elif self.path.startswith("/api/examples/"):
