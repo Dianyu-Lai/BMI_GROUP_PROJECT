@@ -5,7 +5,7 @@ import sys
 
 
 CODE = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(CODE / "rvne" / "src"), str(CODE)]
+sys.path.insert(0, str(CODE))
 
 try:
     from data_generation.cli import main

@@ -13,8 +13,8 @@ import numpy as np
 from baselines.src.msa_conservation.msa import Alignment as BaselineAlignment
 from baselines.src.msa_conservation.scoring.baseline import score_alignment
 from baselines.src.msa_conservation.scoring.substitution import blosum62_integer_scores
-from msa_conservation.msa import henikoff_weights, read_fasta
-from msa_conservation.scoring.rvne import RVNEParameters, score_reference, site_profiles
+from rvne.src.msa_conservation.msa import henikoff_weights, read_fasta
+from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, score_reference, site_profiles
 from .run_rvne_benchmark import summarize, write_tsv
 from .run_supplemental_benchmark import read_tsv
 from .rvne_evaluation import comparator_profiles, site_metrics

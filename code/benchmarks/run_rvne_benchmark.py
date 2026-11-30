@@ -17,12 +17,12 @@ import numpy as np
 
 from data_generation.indelible import Options, find_executable
 from data_generation.rvne_simulation import SCENARIOS, Simulation, simulate, write_simulation
-from msa_conservation.scoring.rvne import (
+from rvne.src.msa_conservation.scoring.rvne import (
     DEFAULT_PARAMETERS, RVNEParameters, SiteProfiles, paper_parameter_grid,
     score_reference, site_profiles,
 )
-from msa_conservation.scoring.rvne_optimized import score_grid, score_optimized
-from msa_conservation.scoring.scaw import (ContextParameters, METHOD_VERSION, context_from_settings, contextual_scores)
+from rvne.src.msa_conservation.scoring.rvne_optimized import score_grid, score_optimized
+from rvne.src.msa_conservation.scoring.scaw import (ContextParameters, METHOD_VERSION, context_from_settings, contextual_scores)
 from .metrics import select_threshold
 from .rvne_evaluation import boundary_metrics, comparator_profiles, correlations, region_iou, site_metrics
 

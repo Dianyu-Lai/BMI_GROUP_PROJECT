@@ -3,7 +3,6 @@
 Run the RVNE benchmarks from `code/` in PowerShell. Install [the RVNE requirements](../rvne/requirements.txt) before running these commands.
 
 ```powershell
-$env:PYTHONPATH = "rvne/src"
 $env:OPENBLAS_NUM_THREADS = "1"
 python -m benchmarks.run_rvne_benchmark --mode all --sweep --repeats 4 --output rvne/results/rvne
 python -m benchmarks.plot_rvne --results rvne/results/rvne
@@ -11,7 +10,7 @@ python -m benchmarks.plot_rvne --results rvne/results/rvne
 
 The generator uses INDELible 1.03. The substitution-model sweep compares WAG, JTT and LG.
 
-In a POSIX shell, use `export PYTHONPATH=rvne/src` and `export OPENBLAS_NUM_THREADS=1`.
+The benchmark modules use explicit baseline/RVNE package paths; no `PYTHONPATH` setting is needed. In a POSIX shell, use `export OPENBLAS_NUM_THREADS=1` for the timing commands.
 
 `--mode tune` writes the tuning grid and frozen settings. Use `--mode benchmark --parameters rvne/results/scaw_revision/parameters.json` to evaluate the held-out families with the recorded settings. Write new results to a separate directory to preserve the recorded run.
 
@@ -31,12 +30,11 @@ python -m benchmarks.run_supplemental_benchmark --manifest data_generation/datas
 
 ## Run the SCAW evaluation with INDELible
 
-From the repository root:
+From `code/`:
 
 ```powershell
-$env:PYTHONPATH = "code/rvne/src;code"
 $env:OPENBLAS_NUM_THREADS = "1"
-python -m benchmarks.run_scaw_revision --output code/rvne/results/scaw_revision_repeat --fresh-indelible
+python -m benchmarks.run_scaw_revision --output rvne/results/scaw_revision_repeat --fresh-indelible
 ```
 
 Use a new output directory. The run evaluates 32 INDELible core families with thresholds calibrated on 24 separate INDELible validation families. The command also includes the 12 dedicated INDELible cases. Add a repeatable `--manifest` for any generated supplemental suite. The penalty multiplier, radius and center weight remain fixed at 1, 3 and 1/2. For the original cohort and threshold provenance, see the [recorded study](../rvne/results/scaw_revision/README.md).

@@ -4,10 +4,6 @@ from dataclasses import dataclass
 from math import expm1, isfinite
 from pathlib import Path
 from random import Random
-import sys
-
-CODE = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(CODE / "baselines" / "src"))
 
 from baselines.src.msa_conservation.msa import Alignment
 

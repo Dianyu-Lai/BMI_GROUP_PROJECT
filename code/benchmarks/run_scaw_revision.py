@@ -14,9 +14,9 @@ import numpy as np
 
 from data_generation.rvne_simulation import simulate, write_simulation
 from data_generation.indelible import Options, find_executable
-from msa_conservation.scoring.rvne import RVNEParameters, site_profiles
-from msa_conservation.scoring.rvne_optimized import score_optimized
-from msa_conservation.scoring.scaw import ContextParameters, contextual_scores, METHOD_VERSION
+from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, site_profiles
+from rvne.src.msa_conservation.scoring.rvne_optimized import score_optimized
+from rvne.src.msa_conservation.scoring.scaw import ContextParameters, contextual_scores, METHOD_VERSION
 from .metrics import select_threshold
 from .run_rvne_benchmark import BASE_SPECS, VALIDATION, HELD_OUT, Family, families, summarize, write_tsv
 from .run_supplemental_benchmark import load_families

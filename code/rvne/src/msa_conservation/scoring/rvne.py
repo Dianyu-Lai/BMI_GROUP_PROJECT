@@ -45,7 +45,7 @@ class SiteProfiles:
 @lru_cache(maxsize=1)
 def blosum_pair_frequencies() -> np.ndarray:
     """Read the symmetric joint frequencies from the rounded original qij table."""
-    source = files("msa_conservation").joinpath("data", "blosum62.qij")
+    source = files(__package__.rsplit(".", 1)[0]).joinpath("data", "blosum62.qij")
     lines = [line.split() for line in source.read_text(encoding="ascii").splitlines()
              if line.strip() and not line.lstrip().startswith("#")]
     if "".join(lines[0]) != AMINO_ACIDS or len(lines[1:]) != SIZE:

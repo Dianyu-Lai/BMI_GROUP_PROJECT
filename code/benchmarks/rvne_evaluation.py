@@ -4,9 +4,9 @@ from itertools import groupby
 
 import numpy as np
 
-from msa_conservation.msa import AMINO_ACIDS, Alignment, column_profiles
-from msa_conservation.scoring.rvne import LOG_SIZE, SiteProfiles, background
-from msa_conservation.scoring.substitution import blosum62_severity
+from rvne.src.msa_conservation.msa import AMINO_ACIDS, Alignment, column_profiles
+from rvne.src.msa_conservation.scoring.rvne import LOG_SIZE, SiteProfiles, background
+from rvne.src.msa_conservation.scoring.substitution import blosum62_severity
 from .metrics import roc_auc
 
 

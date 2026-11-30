@@ -8,11 +8,10 @@ Install Python 3.10 or newer, NumPy from [`rvne/requirements.txt`](../rvne/requi
 
 The generator checks `--indelible-bin` first and `INDELIBLE_BIN` second. With neither set, it looks in `.tools/indelible/` under the repository root for `indelible.exe` on Windows or `indelible` on Linux, then checks `PATH`. The project-local binary directory is Git-ignored, so a fresh checkout needs its own executable. From the repository root, `python code/data_generation --check` verifies the Python imports and runs a tiny simulation. See the [assessor walkthrough](../frontend/README.md#generate-and-score-your-own-test-alignment) for the full generation and scoring example.
 
-The `python -m` commands below use the project's `code/` directory. Run the following commands from that directory in PowerShell. For a POSIX shell use `export PYTHONPATH=rvne/src` and `export INDELIBLE_BIN=/path/to/indelible` when needed.
+The `python -m` commands below use the project's `code/` directory and need no `PYTHONPATH` setting. Run the following commands from that directory in PowerShell. For a POSIX shell use `export INDELIBLE_BIN=/path/to/indelible` when needed.
 
 ```powershell
 python -m pip install -r rvne/requirements.txt
-$env:PYTHONPATH = "rvne/src"
 $env:INDELIBLE_BIN = "C:\tools\INDELible\indelible.exe"
 ```
 

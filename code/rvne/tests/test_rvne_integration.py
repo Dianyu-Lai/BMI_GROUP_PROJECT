@@ -1,5 +1,8 @@
 import csv
+import os
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -12,6 +15,19 @@ from msa_conservation.scoring.rvne import RVNEParameters, score_reference, site_
 
 
 class IntegrationTests(unittest.TestCase):
+    def test_comparison_runs_without_pythonpath(self):
+        process = subprocess.run(
+            [sys.executable, "-B", "-c",
+             "from pathlib import Path; "
+             "import benchmarks.run_benchmark; "
+             "from benchmarks.compare_scaw_baselines import compare; "
+             "compare(Path('rvne/results/scaw_revision'))"],
+            cwd=Path(__file__).resolve().parents[2],
+            env={key: value for key, value in os.environ.items() if key != "PYTHONPATH"},
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(process.returncode, 0, process.stderr)
+
     def test_cli_writes_scores_and_segments(self):
         with TemporaryDirectory() as root:
             folder = Path(root)
