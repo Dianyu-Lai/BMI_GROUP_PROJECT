@@ -5,7 +5,7 @@ from math import expm1, isfinite
 from pathlib import Path
 from random import Random
 
-from baselines.src.msa_conservation.msa import Alignment
+from baseline.src.msa_conservation.msa import Alignment
 
 
 # Low, intermediate, and high mutation rates in consecutive alignment regions.

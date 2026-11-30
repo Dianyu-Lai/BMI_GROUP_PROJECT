@@ -12,18 +12,17 @@ from time import perf_counter
 
 import numpy as np
 
-from data_generation.rvne_simulation import simulate, write_simulation
 from data_generation.indelible import Options, find_executable
+from data_generation.rvne_simulation import simulate, write_simulation
 from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, site_profiles
-from rvne.src.msa_conservation.scoring.rvne_optimized import score_optimized
-from rvne.src.msa_conservation.scoring.scaw import ContextParameters, contextual_scores, METHOD_VERSION
+from scaw_rvne import scaw
+from scaw_rvne.rvne_optimized import score_optimized
 from .metrics import select_threshold
 from .run_rvne_benchmark import BASE_SPECS, VALIDATION, HELD_OUT, Family, families, summarize, write_tsv
 from .run_supplemental_benchmark import load_families
 from .rvne_evaluation import boundary_metrics, region_iou, site_metrics
 
 
-CODE = Path(__file__).resolve().parents[1]
 METRICS = ("spearman", "auroc", "auprc", "sensitivity", "specificity", "scored_fraction",
            "boundary_f1", "boundary_f1_exact", "region_iou", "segments", "false_boundaries",
            "extra_boundaries", "missing_boundaries", "seconds")
@@ -31,9 +30,9 @@ METRICS = ("spearman", "auroc", "auprc", "sensitivity", "specificity", "scored_f
 
 def scoring_methods(raw, coverage):
     return {
-        "v2": lambda: contextual_scores(raw, coverage, "scaw"),
-        "v2_segment_mean": lambda: contextual_scores(raw, coverage, "segmentation"),
-        "fixed_uniform_7": lambda: contextual_scores(raw, coverage, "uniform"),
+        "v2": lambda: scaw.contextual_scores(raw, coverage, "scaw"),
+        "v2_segment_mean": lambda: scaw.contextual_scores(raw, coverage, "segmentation"),
+        "fixed_uniform_7": lambda: scaw.contextual_scores(raw, coverage, "uniform"),
     }
 
 
@@ -48,7 +47,7 @@ def calibrate(validation, rvne):
             result = score()
             scores.setdefault(name, []).extend(np.round(result.scores[valid], 12).tolist())
         for scale in (.5, 1., 2.):
-            result = contextual_scores(raw, family.sites.coverage, "scaw", ContextParameters(scale))
+            result = scaw.contextual_scores(raw, family.sites.coverage, "scaw", scaw.ContextParameters(scale))
             boundaries = tuple(s.stop for s in result.segments[:-1])
             sensitivity.append({"method": str(scale), "scenario": family.scenario,
                                 "seed": family.seed, "penalty_scale": scale,
@@ -122,13 +121,13 @@ def main():
     thresholds, sensitivity = calibrate(validation, rvne)
     # c=1 and radius=3 were specified before test evaluation. Sensitivity is
     # diagnostic only, on validation families; it does not select the default.
-    parameters = {"context_version": METHOD_VERSION, "rvne": asdict(rvne),
-                  "context": asdict(ContextParameters()), "thresholds": thresholds,
+    parameters = {"context_version": scaw.METHOD_VERSION, "rvne": asdict(rvne),
+                  "context": asdict(scaw.ContextParameters()), "thresholds": thresholds,
                   "default_selection": "c=1, radius=3, center=0.5 fixed before test evaluation",
                   "rvne_source": "Fixed RVNE values from the original training/validation split",
                   "threshold_source": "24 INDELible 1.03 validation families; calibrated per method",
                   "implementation_sha256": hashlib.sha256(
-                      (CODE / "rvne/src/msa_conservation/scoring/scaw.py").read_bytes()).hexdigest(),
+                      Path(scaw.__file__).read_bytes()).hexdigest(),
                   "runner_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                   "python": platform.python_version(), "numpy": np.__version__}
     (args.output / "parameters.json").write_text(json.dumps(parameters, indent=2) + "\n")

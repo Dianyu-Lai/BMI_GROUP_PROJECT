@@ -15,7 +15,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         return score_main(args.arguments)
 
-    from .real_data import main as real_data_main
+    from msa_alignment.real_data import main as real_data_main
 
     return real_data_main(args.arguments)
 

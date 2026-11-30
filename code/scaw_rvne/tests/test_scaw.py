@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from msa_conservation.scoring.scaw import (
+from scaw_rvne.scaw import (
     ContextParameters, WeightedIntervals, context_from_settings, contextual_scores,
     noise_variance, segmentation_penalty, segment_profile,
 )

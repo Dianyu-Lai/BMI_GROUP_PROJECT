@@ -10,9 +10,9 @@ from zipfile import ZipFile
 
 import numpy as np
 
-from baselines.src.msa_conservation.msa import Alignment as BaselineAlignment
-from baselines.src.msa_conservation.scoring.baseline import score_alignment
-from baselines.src.msa_conservation.scoring.substitution import blosum62_integer_scores
+from baseline.src.msa_conservation.msa import Alignment as BaselineAlignment
+from baseline.src.msa_conservation.scoring.baseline import score_alignment
+from baseline.src.msa_conservation.scoring.substitution import blosum62_integer_scores
 from rvne.src.msa_conservation.msa import henikoff_weights, read_fasta
 from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, score_reference, site_profiles
 from .run_rvne_benchmark import summarize, write_tsv

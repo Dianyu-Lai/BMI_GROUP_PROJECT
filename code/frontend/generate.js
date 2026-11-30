@@ -3,7 +3,6 @@ import { byId, el, getJSON, option } from "./ui.js";
 const notes = {
   conserved: "Uniform low mutation rate across the ancestor.",
   variable: "Uniform high mutation rate across the ancestor.",
-  blocks: "Low, medium and high mutation-rate regions.",
   motifs: "Three conserved motifs in a variable background.",
   gradual: "A gradual rate pattern approximated by twelve constant-rate regions.",
   divergent: "A block pattern with divergence multiplied by 2.5 by the generator.",
@@ -41,7 +40,9 @@ export function initGeneration(useMSA) {
     byId("run-generation").disabled = busy;
     byId("use-generated").disabled = busy || !generated;
     form.setAttribute("aria-busy", String(busy));
-    byId("scenario-note").textContent = notes[scenario.value] || "";
+    const scenarioNote = byId("scenario-note");
+    scenarioNote.textContent = notes[scenario.value] || "";
+    scenarioNote.hidden = !scenarioNote.textContent;
   }
 
   function validate() {

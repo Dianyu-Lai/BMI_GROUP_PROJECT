@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from msa_conservation.cli import main
+from rvne.src.msa_conservation.cli import main
 
 
 class RealDataTests(TestCase):
@@ -32,8 +32,8 @@ class RealDataTests(TestCase):
             source = root / "raw.fasta"
             source.write_text(">ref|long-original-ID description\nAD\n>two\nAAD\n>three\nAD\n", encoding="utf-8")
             output = root / "results"
-            with patch("msa_conservation.real_data.shutil.which", side_effect=lambda name: str(root / name)), \
-                 patch("msa_conservation.real_data.subprocess.run", side_effect=run):
+            with patch("msa_alignment.real_data.shutil.which", side_effect=lambda name: str(root / name)), \
+                 patch("msa_alignment.real_data.subprocess.run", side_effect=run):
                 self.assertEqual(main(["real-data", "--input", str(source), "--output-dir", str(output)]), 0)
             with (output / "reference_scores.tsv").open(encoding="utf-8") as handle:
                 first, second = csv.DictReader(handle, delimiter="\t")
@@ -57,8 +57,8 @@ class RealDataTests(TestCase):
             output = root / "results"
             error = StringIO()
             result = CompletedProcess(["mafft"], 0, b">seq0000001\nA-E\n>seq0000002\nAAD\n", b"")
-            with patch("msa_conservation.real_data.shutil.which", return_value=str(root / "mafft")), \
-                 patch("msa_conservation.real_data.subprocess.run", return_value=result), redirect_stderr(error):
+            with patch("msa_alignment.real_data.shutil.which", return_value=str(root / "mafft")), \
+                 patch("msa_alignment.real_data.subprocess.run", return_value=result), redirect_stderr(error):
                 with self.assertRaises(SystemExit) as raised:
                     main(["real-data", "--aligner", "mafft", "--input", str(source), "--output-dir", str(output)])
             self.assertEqual(raised.exception.code, 2)

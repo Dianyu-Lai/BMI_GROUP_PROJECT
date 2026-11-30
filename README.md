@@ -34,19 +34,19 @@ The following commands run from `code/` in PowerShell, CMD or a Unix shell. No `
 
 ```text
 cd code
-python -m rvne.src.msa_conservation.cli score --input rvne/data/examples/small_alignment.fasta --method scaw-rvne --output rvne/results/scores.tsv --segments-output rvne/results/segments.tsv
+python -m rvne.src.msa_conservation.cli score --input rvne/data/examples/small_alignment.fasta --method rvne
 ```
 
-The input is an aligned protein FASTA. Site and segment coordinates are one-based and inclusive. Higher RVNE/SCAW scores indicate stronger conservation; the final score includes nongap coverage. By default, columns with more than 30% gaps or no weighted canonical residues have blank scores. Output parent directories must exist, and output files are overwritten.
+The input is an aligned protein FASTA. Site and segment coordinates are one-based and inclusive. Higher RVNE and SCAW scores indicate stronger conservation. The final score includes nongap coverage. By default, columns with more than 30% gaps or no weighted canonical residues have blank scores. The command writes scores to stdout unless you supply `--output`. Output parent directories must exist, and output files are overwritten.
 
-Select `--method rvne` for the original formula or `--method rvne-optimized` for the batched version; omit `--segments-output` for either. Add `--settings rvne/results/scaw_revision/parameters.json` to use the study parameters, or `--settings-output rvne/results/settings.json` to save effective settings. SCAW's `--penalty-scale` defaults to 1; its radius is fixed at 3 and clipped at segment boundaries.
+Select `--method rvne-optimized` for batched RVNE or `--method scaw-rvne` for SCAW-RVNE. Add `--settings benchmark/results/scaw_revision/parameters.json` to use the study parameters or `--settings-output settings.json` to save effective settings. See the [improved scoring guide](code/scaw_rvne/README.md) for segment export and SCAW parameters.
 
 ### Published baselines
 
 From `code/`:
 
 ```text
-python -m baselines.src.msa_conservation.cli rvne/data/examples/small_alignment.fasta --reference-baselines
+python -m baseline.src.msa_conservation.cli rvne/data/examples/small_alignment.fasta --reference-baselines
 ```
 
 This writes per-site TSV to stdout. The default score is normalized Shannon entropy; `--reference-baselines` adds negative KL divergence, negative Jensen-Shannon divergence, negative BLOSUM62 sum-of-pairs similarity and adjusted entropy. Higher values indicate greater variability. Use `--weights henikoff` for sequence weighting. Both nongap and canonical coverage are reported; unavailable scores are blank.
@@ -55,10 +55,14 @@ This writes per-site TSV to stdout. The default score is normalized Shannon entr
 
 | Path | Purpose |
 | --- | --- |
-| [`code/rvne/src/msa_conservation/`](code/rvne/src/msa_conservation/) | RVNE, batched scoring, SCAW, FASTA processing and real-protein alignment. |
-| [`code/baselines/src/msa_conservation/`](code/baselines/src/msa_conservation/) | Published column-based variability scores. |
+| [`code/rvne/`](code/rvne/README.md) | Original RVNE, shared FASTA routines, the scoring CLI and a bundled aligned example. |
+| [`code/scaw_rvne/`](code/scaw_rvne/README.md) | Batched RVNE and segment-constrained contextual scoring (SCAW-RVNE). |
+| [`code/baseline/`](code/baseline/) | Published column-based variability scores. |
+| [`code/benchmark/`](code/benchmark/) | Evaluation, parameter selection, comparisons, ablations and archived benchmark outputs. |
 | [`code/data_generation/`](code/data_generation/README.md) | INDELible alignments, site truth and benchmark input designs. |
-| [`code/benchmarks/`](code/benchmarks/) | Parameter selection, evaluation metrics, comparator scores and ablations. |
+| [`code/msa_alignment/`](code/msa_alignment/README.md) | MAFFT and ClustalW integration and a real-protein globin alignment comparison. |
 | [`code/frontend/`](code/frontend/) | Local browser interface and Python server. |
 
-The [SCAW results report](code/rvne/results/scaw_revision/README.md) summarizes the supplied comparisons and explains their data cohorts. The browser comparison uses 12 INDELible families.
+The [SCAW results report](code/benchmark/results/scaw_revision/README.md) summarizes the supplied comparisons and explains their data cohorts. The browser comparison uses 12 INDELible families.
+
+From `code/`, run `python -m benchmark.run_benchmark --size 8 --length 60 --reference-baselines` for a small baseline comparison. Run `python -m unittest discover -s rvne/tests` for the original scorer tests. The `scaw_rvne`, `benchmark`, `data_generation`, `msa_alignment` and `frontend` directories each have a `tests` directory for the same command.
