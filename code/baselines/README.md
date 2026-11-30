@@ -39,7 +39,7 @@ Sequences are equally weighted by default. Select `--weights henikoff` to downwe
 
 ## Evaluate on synthetic alignments
 
-From the same directory, run the shared baseline benchmark with the desired synthetic suite.
+Run the shared baseline benchmark from `code/` with the desired synthetic suite. The benchmark locates the baseline source package automatically, so these commands do not require `PYTHONPATH`.
 
 The rate suite uses NumPy and [INDELible 1.03](../data_generation/README.md). Set `--data-output` to save its alignments, truth and raw run files. The matched-constraint suite uses the standard library to construct its within-class and cross-class controls.
 

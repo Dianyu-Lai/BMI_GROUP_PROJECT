@@ -25,7 +25,7 @@ python -m benchmarks.run_supplemental_benchmark --manifest data_generation/datas
 | --- | --- |
 | `run_rvne_benchmark.py` | Parameter selection, held-out evaluation, ablations, sensitivity sweeps and timing. |
 | `run_supplemental_benchmark.py` | Frozen-parameter evaluation of supplied FASTA and site-truth pairs. |
-| `run_benchmark.py` | [Published entropy and BLOSUM62 baseline comparisons](../baselines/README.md). Uses the scoring package under `baselines/src`. |
+| `run_benchmark.py` | [Published entropy and BLOSUM62 baseline comparisons](../baselines/README.md). From `code/`, run `python -m benchmarks.run_benchmark --suite constraint --reference-baselines`. |
 | `metrics.py`, `rvne_evaluation.py` | Evaluation metrics and reference comparator scores. |
 | `plot_rvne.py` | SVGs for the RVNE ablations and a short-motif example. |
 

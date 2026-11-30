@@ -6,13 +6,13 @@ import sys
 from time import perf_counter
 from pathlib import Path
 
-from .baseline_inputs import (
+from benchmarks.baseline_inputs import (
     SyntheticAlignment, generate_alignment, generate_constraint_alignment,
 )
-from msa_conservation.scoring.baseline import score_alignment
-from msa_conservation.scoring.substitution import load_blosum62
+from baselines.src.msa_conservation.scoring.baseline import score_alignment
+from baselines.src.msa_conservation.scoring.substitution import load_blosum62
 
-from .metrics import matched_pair_accuracy, roc_auc, select_threshold, sensitivity_specificity, spearman
+from benchmarks.metrics import matched_pair_accuracy, roc_auc, select_threshold, sensitivity_specificity, spearman
 
 
 METHODS = ("entropy_variability",)
