@@ -12,8 +12,7 @@ try:
 except ModuleNotFoundError as error:
     if error.name != "numpy":
         raise
-    requirements = CODE / "rvne" / "requirements.txt"
-    raise SystemExit(f'Install NumPy with `python -m pip install -r "{requirements}"`.') from None
+    raise SystemExit('Install NumPy with `python -m pip install "numpy>=1.26,<3"`.') from None
 
 
 if __name__ == "__main__":
