@@ -24,7 +24,7 @@
       <div id="setup">
         <div class="page-heading">
           <h1>Analyze protein conservation</h1>
-          <p>Upload a protein FASTA to score each position in a multiple sequence alignment.</p>
+          <p>Upload a protein FASTA to score conservation at each aligned position.</p>
         </div>
         <form id="analysis-form" class="analysis-layout">
           <section class="panel upload-panel" aria-labelledby="fasta-heading">
@@ -104,7 +104,7 @@
                   <div class="field">
                     <label for="context-penalty-scale">Segmentation penalty multiplier</label>
                     <input id="context-penalty-scale" name="penalty_scale" type="number" min="0" step="any" required>
-                    <p class="field-note">Default 1. Higher values give fewer segments. The penalty is estimated from this alignment. Context uses three columns on each side, clipped at segment boundaries.</p>
+                    <p class="field-note">Default 1; higher values give fewer segments. The penalty is alignment-derived; context spans ±3 columns within each segment.</p>
                   </div>
                 </fieldset>
               </div>
@@ -123,7 +123,7 @@
       <div class="page-heading">
         <a href="#analyze" class="back-link">← Back to Analyze</a>
         <h1>Generate MSA</h1>
-        <p>INDELible simulates amino acid substitutions and optional insertions and deletions along an evolutionary tree to generate a protein MSA with a designed mutation-rate pattern.</p>
+        <p>Generate a protein MSA and site truth with INDELible, using substitutions and optional indels.</p>
       </div>
       <p id="generation-loading" role="status">Loading generator settings…</p>
       <button id="generation-retry" type="button" class="button" hidden>Retry loading settings</button>

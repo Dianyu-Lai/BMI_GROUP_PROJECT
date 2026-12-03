@@ -18,6 +18,8 @@ export function svg(tag, attrs = {}, children = []) {
   return element;
 }
 
+export const svgLine = (x1, y1, x2, y2, style) => svg("line", { x1, y1, x2, y2, class: style });
+
 export function option(value, text) {
   return el("option", { value, text });
 }
@@ -28,6 +30,29 @@ export async function getJSON(url, options) {
   if (!response.ok) throw new Error(data.error || "Could not reach the local analysis service.");
   return data;
 }
+
+export async function runJob(url, parameters, status) {
+  const { id } = await getJSON(url, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(parameters),
+  });
+  let job;
+  do {
+    job = await getJSON(`/api/jobs/${id}`);
+    if (job.state === "running") {
+      status.textContent = `${job.stage}…`;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  } while (job.state === "running");
+  if (job.state !== "done") throw new Error(job.error || "Job did not complete.");
+  return { id, result: job.result };
+}
+
+export function showError(target, message = "") {
+  target.textContent = message;
+  target.hidden = !message;
+}
+
+export const measure = (name, value) => el("div", {}, [el("dt", { text: name }), el("dd", { text: value })]);
 
 export const clamp = (value, min, max) => Math.min(Math.max(min, value), max);
 export const displayScore = (value) => value == null ? "Unscored" : value.toFixed(4);

@@ -1,4 +1,4 @@
-import { byId, el, getJSON, option } from "./ui.js";
+import { byId, el, getJSON, measure, option, runJob, showError } from "./ui.js";
 
 const notes = {
   conserved: "Uniform low mutation rate across the ancestor.",
@@ -6,8 +6,8 @@ const notes = {
   motifs: "Three conserved motifs in a variable background.",
   gradual: "A gradual rate pattern approximated by twelve constant-rate regions.",
   divergent: "A block pattern with divergence multiplied by 2.5 by the generator.",
-  indels: "A block pattern with evolutionary indels. With both rates zero and no target supplied, the generator calibrates to 20% gap occupancy; calibration can take longer.",
-  redundant: "A block pattern with a near-tip clade of related sequences. Blank redundancy uses the generator default of 0.7.",
+  indels: "Block pattern with indels. Zero rates and no target default to 20% gap occupancy; calibration may be slower.",
+  redundant: "Block pattern with related sequences. Blank redundancy defaults to 0.7.",
   "conserved-variable-blocks": "Conserved flanks around a central variable block.",
   "single-motif": "A single central conserved motif in a variable background.",
   "three-rate-blocks": "Low, medium, high, medium and low mutation-rate regions.",
@@ -24,10 +24,7 @@ export function initGeneration(useMSA) {
   let scenario;
   const controls = new Map();
 
-  function error(message = "") {
-    errorBox.textContent = message;
-    errorBox.hidden = !message;
-  }
+  const error = (message) => showError(errorBox, message);
 
   function update() {
     for (const [key, { input, wrapper, spec }] of controls) {
@@ -47,14 +44,10 @@ export function initGeneration(useMSA) {
 
   function validate() {
     for (const { input, spec } of controls.values()) {
-      input.setCustomValidity("");
-      if (input.disabled || input.tagName === "SELECT" || (spec.optional && input.value === "")) continue;
       const number = input.valueAsNumber;
-      if (!Number.isFinite(number) || (spec.integer && !Number.isSafeInteger(number))) {
-        input.setCustomValidity(`Enter ${spec.integer ? "an integer" : "a finite number"} for ${spec.label.toLowerCase()}.`);
-      } else if (spec.exclusive && (number <= spec.min || number >= spec.max)) {
-        input.setCustomValidity(`Enter a value strictly between ${spec.min} and ${spec.max}.`);
-      }
+      // Native required/min/max/step handle numeric fields; only open bounds need custom validity.
+      input.setCustomValidity(!input.disabled && spec.exclusive && (number <= spec.min || number >= spec.max)
+        ? `Enter a value strictly between ${spec.min} and ${spec.max}.` : "");
     }
   }
 
@@ -108,7 +101,7 @@ export function initGeneration(useMSA) {
   function changed() {
     update();
     validate();
-    if (generated) status.textContent = "Parameters changed. Generate again to update the result below.";
+    if (generated) status.textContent = "Parameters changed. Generate again to apply.";
   }
   form.addEventListener("input", changed);
   form.addEventListener("change", changed);
@@ -133,26 +126,14 @@ export function initGeneration(useMSA) {
     status.textContent = "Submitting generation…";
     update();
     try {
-      const { id } = await getJSON("/api/generate", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(parameters),
-      });
-      let job;
-      do {
-        job = await getJSON(`/api/jobs/${id}`);
-        if (job.state === "running") {
-          status.textContent = `${job.stage}…`;
-          await new Promise((resolve) => setTimeout(resolve, 250));
-        }
-      } while (job.state === "running");
-      if (job.state !== "done") throw new Error(job.error || "Generation did not complete.");
-      generated = job.result;
+      const { id, result } = await runJob("/api/generate", parameters, status);
+      generated = result;
       const summary = [
         ["Sequences", generated.sequenceCount], ["Ancestor length", generated.ancestorLength],
         ["Aligned columns", generated.alignedColumns], ["Scenario", generated.scenario],
         ["Seed", generated.seed], ["Effective divergence", generated.divergence],
       ];
-      byId("generation-summary").replaceChildren(...summary.map(([label, value]) =>
-        el("div", {}, [el("dt", { text: label }), el("dd", { text: value })])));
+      byId("generation-summary").replaceChildren(...summary.map(([label, value]) => measure(label, value)));
       byId("generation-preview").textContent = generated.fasta.trim().split(/\r?\n/).slice(0, 6)
         .map((line) => line.startsWith(">") || line.length <= 120 ? line : `${line.slice(0, 120)}…`).join("\n");
       for (const [element, filename] of [["generation-fasta", "aligned.fasta"], ["generation-truth", "site_truth.tsv"]]) {

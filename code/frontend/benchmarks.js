@@ -1,9 +1,9 @@
-import { el, linePath, option, svg, valueRange } from "./ui.js";
+import { el, linePath, option, svg, svgLine, valueRange } from "./ui.js";
 
 const METHODS = {
   v2: "SCAW-RVNE",
   v2_segment_mean: "Segmentation only",
-  fixed_uniform_7: "Uniform window size (7 columns)",
+  fixed_uniform_7: "Uniform window (7 columns)",
   rvne: "Original RVNE",
   shannon: "Shannon",
   kl: "KL divergence",
@@ -46,7 +46,6 @@ function table(headers, rows) {
 
 function labeledSelect(label, options) {
   const select = el("select", {}, options.map(([value, text]) => option(value, text)));
-  select.value = options[0]?.[0] ?? "";
   return [el("label", { className: "field" }, [el("span", { text: label }), select]), select];
 }
 
@@ -63,7 +62,7 @@ function datasetPanel(dataset) {
   const summary = panel("Dataset",
     table(["Cohort", "Families", "Sequences per family", "Aligned columns", "Composition"], [
       ["INDELible", total?.n ?? "N/A", 20, "120-145",
-        "120 ancestral sites. Two uniformly conserved, two with a central variable block, four with short motifs (3 or 5 sites), and four with three rate tiers (two with indels)."],
+        "120 ancestral sites: 2 conserved, 2 variable-block, 4 motif (3 or 5 sites), and 4 three-rate families (2 with indels)."],
     ]),
     el("p", { className: "bench-copy", text: "AUPRC is undefined for the two uniformly conserved families." }));
   summary.classList.add("bench-datasets");
@@ -126,7 +125,7 @@ function methodComparison(data) {
 }
 
 function runtimePanel(data) {
-  const title = "SCAW Context Stage Runtime by Profile Length";
+  const title = "SCAW context runtime";
   if (!data.runtime.length) return panel(title, el("p", { className: "bench-copy", text: "Recorded timings unavailable." }));
   return panel(title,
     table(["Profile length (columns)", "Median runtime (ms)", "Timed runs"],
@@ -134,7 +133,7 @@ function runtimePanel(data) {
 }
 
 function casePanel(data) {
-  const title = "Effect of MSA method on UniProt Globin Conservation Scores";
+  const title = "Globin profiles: MAFFT vs ClustalW";
   if (!data?.sites?.length) return panel(title,
     el("p", { className: "bench-copy", text: data?.error ?? "Run MAFFT and ClustalW to generate the P02144 profiles." }));
   const tracks = [["mafft", "MAFFT", "final-line"], ["clustalw", "ClustalW", "raw-line"]];
@@ -152,7 +151,7 @@ function casePanel(data) {
         x: plotLeft - 10, y: tickY, "text-anchor": "end", "dominant-baseline": "middle",
       });
       label.textContent = value.toFixed(2);
-      return [svg("line", { x1: plotLeft, x2: plotRight, y1: tickY, y2: tickY, class: "plot-grid" }), label];
+      return [svgLine(plotLeft, tickY, plotRight, tickY, "plot-grid"), label];
     }),
     ...tracks.map(([key, , style]) => svg("path", { d: linePath(data.sites.map((row) => row[key]), x, y), class: style })),
   ]);
@@ -166,9 +165,6 @@ function casePanel(data) {
 }
 
 export function renderBenchmarks(target, data) {
-  if (typeof data.source !== "string" || !Array.isArray(data.baselines)) {
-    throw new Error("The local Python service is running an older version. Restart code/frontend/server.py, then retry.");
-  }
   const dataset = data.datasets?.fresh_indelible;
   const heading = el("div", { className: "page-heading" }, [
     el("h1", { text: "SCAW-RVNE benchmarks" }),

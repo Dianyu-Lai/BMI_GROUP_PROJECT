@@ -1,4 +1,4 @@
-import { button, clamp, displayScore, el, linePath, methodName, percent, svg, toolName, valueRange } from "./ui.js";
+import { button, clamp, displayScore, el, linePath, measure, methodName, percent, svg, svgLine, toolName, valueRange } from "./ui.js";
 
 const X = 1000;
 const PLOT_HEIGHT = 154;
@@ -18,7 +18,6 @@ const RESIDUE_GROUPS = [
 
 const residueClasses = new Map(RESIDUE_GROUPS.flatMap(([letters, key]) => [...letters].map((letter) => [letter, key])));
 const residueClass = (letter) => residueClasses.get(letter) ?? "aa-other";
-const measure = (name, value) => el("div", {}, [el("dt", { text: name }), el("dd", { text: value })]);
 
 function switcher(label, labels, select) {
   const group = el("div", { className: "switcher", role: "group", "aria-label": label });
@@ -113,7 +112,7 @@ export function renderResults(target, data, id, resetAnalysis) {
   const zoom = el("input", { type: "range", min: minSpan, max: maxSpan, value: span, "aria-label": "Columns per view" });
   const overview = svg("svg", {
     class: "overview-plot", viewBox: `0 0 ${X} 44`, preserveAspectRatio: "none", tabindex: 0, role: "slider",
-    "aria-valuemin": 1, "aria-label": "Alignment overview. Drag the visible window, or use arrow keys to pan.",
+    "aria-valuemin": 1, "aria-label": "Alignment overview: drag or use arrow keys to pan.",
   });
   const overviewLabel = el("div", { className: "overview-title" }, [el("h2", { text: "Alignment overview" }), rangeLabel]);
   const overviewEnd = el("div", { className: "overview-ends" }, [el("span", { text: "1" }), el("span", { text: length })]);
@@ -131,7 +130,7 @@ export function renderResults(target, data, id, resetAnalysis) {
 
   const plot = svg("svg", {
     class: "line-plot", viewBox: `0 0 ${X} ${PLOT_HEIGHT}`, preserveAspectRatio: "none", tabindex: 0,
-    role: "img", "aria-label": "Conservation line chart. Use the arrow keys to select a column.",
+    role: "img", "aria-label": "Conservation chart: arrow keys select columns.",
   });
   const yLabels = el("div", { className: "y-labels", "aria-hidden": "true" });
   const line = el("div", { className: "track line-track" }, [yLabels, plot]);
@@ -165,7 +164,7 @@ export function renderResults(target, data, id, resetAnalysis) {
   const plane = el("div", { className: "msa-plane", style: `height:${ROW_HEIGHT * data.ids.length}px` });
   const msa = el("div", {
     className: "msa-viewport", tabindex: 0, role: "region",
-    "aria-label": "Multiple sequence alignment. Arrow keys select positions, Page Up and Page Down scroll sequences.",
+    "aria-label": "Alignment: arrows select columns; Page Up/Down scroll sequences.",
   }, [plane]);
   const msaLegend = el("div", { className: "chemistry-legend", role: "group", "aria-label": "Residue classes" }, RESIDUE_GROUPS.map(
     ([letters, key, name]) => el("span", { className: "chemistry-key", title: `${name} (${[...letters].join(", ")})` },
@@ -261,13 +260,13 @@ export function renderResults(target, data, id, resetAnalysis) {
     yLabels.replaceChildren(...ticks.map((value) => el("span", {
       text: value.toFixed(3), style: `top:${100 * y(value) / PLOT_HEIGHT}%`,
     })));
-    const nodes = ticks.map((value) => svg("line", { x1: 0, x2: X, y1: y(value), y2: y(value), class: "plot-grid" }));
+    const nodes = ticks.map((value) => svgLine(0, y(value), X, y(value), "plot-grid"));
     if (showSegments) {
       for (const segment of data.segments) {
         const boundary = segment.start - 1;
         if (boundary <= start || boundary >= start + span) continue;
         const x = X * (boundary - start) / span;
-        nodes.push(svg("line", { x1: x, x2: x, y1: 0, y2: PLOT_HEIGHT, class: "segment-boundary" }));
+        nodes.push(svgLine(x, 0, x, PLOT_HEIGHT, "segment-boundary"));
       }
     }
     const values = active.values.slice(start, start + span);
@@ -279,7 +278,7 @@ export function renderResults(target, data, id, resetAnalysis) {
     nodes.push(svg("path", { d: linePath(values, (i) => xAt(i, span), y), class: active.style }));
     values.forEach((value, i) => {
       if (value != null && (i === local || (values[i - 1] == null && values[i + 1] == null))) {
-        nodes.push(svg("line", { x1: xAt(i, span), x2: xAt(i, span), y1: y(value) - 2, y2: y(value) + 2, class: "plot-point" }));
+        nodes.push(svgLine(xAt(i, span), y(value) - 2, xAt(i, span), y(value) + 2, "plot-point"));
       }
     });
     plot.replaceChildren(...nodes);

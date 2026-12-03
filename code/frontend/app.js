@@ -1,4 +1,4 @@
-import { byId, el, getJSON, option, toolName } from "./ui.js";
+import { byId, el, getJSON, measure, option, runJob, showError, toolName } from "./ui.js";
 import { renderResults } from "./results.js";
 import { renderBenchmarks } from "./benchmarks.js";
 import { initGeneration } from "./generate.js";
@@ -28,10 +28,7 @@ let benchmarksPromise = null;
 let previousPreset = preset.value;
 let customInitialized = false;
 
-function error(message = "") {
-  errorBox.hidden = !message;
-  errorBox.textContent = message;
-}
+const error = (message) => showError(errorBox, message);
 
 function updateForm() {
   const unaligned = form.elements.mode.value === "unaligned";
@@ -58,21 +55,18 @@ function updateForm() {
   parameterValues.hidden = isCustom || !config;
   if (parameterValues.hidden) return;
 
-  const effective = config?.[preset.value === "frozen" ? "frozen" : "defaults"];
-  const values = effective?.rvne ? [["RVNE · r / s1 / s2", `${effective.rvne.r} / ${effective.rvne.s1} / ${effective.rvne.s2}`]] : [];
-  if (isScaw && effective?.context) {
-    const context = effective.context;
+  const { rvne, context } = config[preset.value === "frozen" ? "frozen" : "defaults"];
+  const values = [["RVNE · r / s1 / s2", `${rvne.r} / ${rvne.s1} / ${rvne.s2}`]];
+  if (isScaw) {
     values.push(["Segmentation penalty multiplier", context.penalty_scale],
-      ["Context window", "3 columns each side, clipped at segment boundaries"]);
+      ["Context window", "±3 columns within each segment"]);
   }
-  parameterValues.replaceChildren(...values.map(([label, value]) =>
-    el("div", {}, [el("dt", { text: label }), el("dd", { text: value })])));
+  parameterValues.replaceChildren(...values.map(([label, value]) => measure(label, value)));
 }
 
 function fillParameters(fields, defaults) {
   for (const field of fields.elements) {
-    const value = defaults[field.name];
-    field.value = Array.isArray(value) ? value.join(", ") : (value ?? "");
+    field.value = defaults[field.name];
   }
 }
 
@@ -188,30 +182,15 @@ form.addEventListener("submit", async (event) => {
   status.textContent = "Submitting…";
   updateForm();
   try {
-    const { id } = await getJSON("/api/jobs", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(options),
-    });
-    let job;
-    do {
-      job = await getJSON(`/api/jobs/${id}`);
-      if (job.state === "running") {
-        status.textContent = `${job.stage}…`;
-        await new Promise((resolve) => setTimeout(resolve, 250));
-      }
-    } while (job.state === "running");
-    if (job.state === "error") throw new Error(job.error);
+    const { id, result } = await runJob("/api/jobs", options, status);
     results.hidden = false;
     releaseResults?.();
-    releaseResults = renderResults(results, job.result, id, resetAnalysis);
+    releaseResults = renderResults(results, result, id, resetAnalysis);
     byId("setup").hidden = true;
     if (!byId("analyze-page").hidden) results.querySelector("h1").focus();
   } catch (problem) {
     results.hidden = true;
-    const unsupportedPreset = options.preset === "custom"
-      && problem.message === "Choose valid scoring settings and alignment tool.";
-    error(unsupportedPreset
-      ? "The running server does not support Custom settings. Restart it with python code/frontend/server.py, then reload this page."
-      : problem.message);
+    error(problem.message);
   } finally {
     busy = false;
     status.textContent = "";
@@ -220,16 +199,20 @@ form.addEventListener("submit", async (event) => {
 });
 
 function resetAnalysis() {
-  releaseResults?.();
-  releaseResults = null;
-  results.replaceChildren();
-  results.hidden = true;
-  byId("setup").hidden = false;
+  clearResults();
   input = null;
   error();
   showInput();
   byId("upload").focus();
   window.scrollTo(0, 0);
+}
+
+function clearResults() {
+  releaseResults?.();
+  releaseResults = null;
+  results.replaceChildren();
+  results.hidden = true;
+  byId("setup").hidden = false;
 }
 
 function navigate() {
@@ -262,26 +245,20 @@ getJSON("/api/config").then((data) => {
   }
   previousPreset = preset.value;
   if (!config.aligners.mafft && config.aligners.clustalw) aligner.value = "clustalw";
-  if (config.examples) {
-    examplePicker.replaceChildren(...Object.entries(config.examples).map(([key, label]) => option(key, label)));
-  }
+  examplePicker.replaceChildren(...Object.entries(config.examples).map(([key, label]) => option(key, label)));
   updateForm();
 }).catch((problem) => error(problem.message));
 window.addEventListener("hashchange", navigate);
 initGeneration((generated) => {
   if (busy) throw new Error("An analysis is running. Wait for it to finish before loading this MSA.");
   inputVersion++;
-  releaseResults?.();
-  releaseResults = null;
-  results.replaceChildren();
-  results.hidden = true;
-  byId("setup").hidden = false;
+  clearResults();
   input = { filename: generated.filename, fasta: generated.fasta,
     source: `INDELible · ${generated.scenario} · seed ${generated.seed}` };
   form.elements.mode.value = "aligned";
   error();
   showInput();
-  status.textContent = "Generated MSA loaded. Click Score alignment when ready.";
+  status.textContent = "MSA loaded. Ready to score.";
   location.hash = "#analyze";
   navigate();
   run.focus();

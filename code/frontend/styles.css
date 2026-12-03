@@ -41,8 +41,7 @@ summary:focus-visible, [tabindex]:focus-visible {
 .brand-mark i:nth-child(2) { width: 10px; }
 nav { display: flex; align-self: stretch; }
 nav a { display: grid; align-items: center; position: relative; padding: 0 17px; font-weight: 600; }
-nav a:hover { background: #244d65; }
-nav a[aria-current=page] { background: #244d65; }
+nav a:hover, nav a[aria-current=page] { background: #244d65; }
 nav a[aria-current=page]::after { content: ""; height: 3px; position: absolute; inset: auto 0 0; background: #a5deea; }
 .site-header :focus-visible { outline-color: #bdebf4; outline-offset: -3px; }
 
@@ -111,16 +110,13 @@ select:disabled, input:disabled { opacity: 0.7; }
 .settings-panel > .field { margin-bottom: 14px; }
 .field-note:empty { display: none; }
 #advanced { border-top: 1px solid var(--rule); padding-top: 8px; }
-#advanced summary { color: var(--primary); font-weight: 650; width: fit-content; }
+#advanced summary, #generation-advanced summary { color: var(--primary); font-weight: 650; width: fit-content; }
 .advanced-body { padding-block: 10px 2px; display: grid; gap: 10px; color: #000; }
 .advanced-body label, .advanced-body legend, .advanced-body input, .advanced-body select { color: inherit; }
 .parameter-values div { display: flex; justify-content: space-between; gap: 10px; }
 .parameter-values dd { text-align: right; }
 .advanced-body .custom-parameters { min-width: 0; margin: 0; gap: 8px 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .advanced-body .rvne-parameters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.custom-parameters input[type=text] {
-  min-height: 38px; min-width: 0; padding: 6px 10px; border: 1px solid #a4bbc5; border-radius: 4px; background: white;
-}
 .run-row { display: flex; gap: 11px; align-items: center; min-height: 40px; margin-block: 15px 20px; }
 .settings-panel .notice { margin-block: -8px 18px; }
 
@@ -129,7 +125,6 @@ select:disabled, input:disabled { opacity: 0.7; }
 .generation-body { display: grid; gap: 14px; padding: 20px 22px; }
 .generation-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 18px; }
 #generation-advanced { border-top: 1px solid var(--rule); padding-top: 10px; }
-#generation-advanced summary { color: var(--primary); font-weight: 650; width: fit-content; }
 .generation-body .run-row { margin-block: 0; flex-wrap: wrap; }
 #generation-status { color: var(--muted); font-size: 0.91rem; }
 .generation-actions { flex-wrap: wrap; }
