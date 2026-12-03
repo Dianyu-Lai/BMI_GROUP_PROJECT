@@ -53,13 +53,20 @@ def standalone_profiles(alignment, sites):
 def compare(results):
     settings = json.loads((results / "parameters.json").read_text(encoding="utf-8"))
     parameters = RVNEParameters(**settings["rvne"])
-    recorded = {row["seed"]: row for row in read_tsv(results / "families.tsv")
-                if row["cohort"] == COHORT and row["method"] == "v2"}
-    inputs = {row["seed"]: row for row in read_tsv(results / "inputs.tsv") if row["cohort"] == COHORT}
-    if not recorded or inputs.keys() != recorded.keys():
-        raise ValueError("Fresh family results and recorded inputs must contain the same seeds.")
     rows = []
     with ZipFile(results / "fresh_inputs.zip") as archive:
+        def table(name):
+            # New runs may use loose tables; the supplied report packs its details.
+            if (results / name).is_file():
+                return read_tsv(results / name)
+            text = archive.read(f"details/{name}").decode("utf-8")
+            return list(csv.DictReader(StringIO(text), delimiter="\t"))
+
+        recorded = {row["seed"]: row for row in table("families.tsv")
+                    if row["cohort"] == COHORT and row["method"] == "v2"}
+        inputs = {row["seed"]: row for row in table("inputs.tsv") if row["cohort"] == COHORT}
+        if not recorded or inputs.keys() != recorded.keys():
+            raise ValueError("Fresh family results and recorded inputs must contain the same seeds.")
         for seed, fingerprint in inputs.items():
             alignment = read_fasta(archive.read(f"{seed}/alignment.fasta").decode("ascii").splitlines())
             truth = list(csv.DictReader(StringIO(archive.read(f"{seed}/truth.tsv").decode("ascii")), delimiter="\t"))

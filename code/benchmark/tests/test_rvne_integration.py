@@ -5,6 +5,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
 import numpy as np
 
@@ -15,6 +16,32 @@ from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, score_referen
 
 
 class IntegrationTests(unittest.TestCase):
+    def test_comparison_accepts_packed_and_loose_records(self):
+        from benchmark.compare_scaw_baselines import COHORT, compare
+
+        source = Path(__file__).resolve().parents[1] / "results" / "scaw_revision"
+        packed = compare(source)
+        with TemporaryDirectory() as root:
+            folder = Path(root)
+            for name in ("parameters.json", "fresh_inputs.zip"):
+                (folder / name).write_bytes((source / name).read_bytes())
+            with ZipFile(folder / "fresh_inputs.zip") as archive:
+                for name in ("families.tsv", "inputs.tsv"):
+                    (folder / name).write_bytes(archive.read(f"details/{name}"))
+            self.assertEqual(compare(folder), packed)
+
+            # Loose records take precedence, and fingerprints remain enforced.
+            path = folder / "inputs.tsv"
+            with path.open(encoding="utf-8", newline="") as handle:
+                rows = list(csv.DictReader(handle, delimiter="\t"))
+            next(row for row in rows if row["cohort"] == COHORT)["alignment_sha256"] = "invalid"
+            with path.open("w", encoding="utf-8", newline="") as handle:
+                writer = csv.DictWriter(handle, fieldnames=list(rows[0]), delimiter="\t")
+                writer.writeheader()
+                writer.writerows(rows)
+            with self.assertRaisesRegex(ValueError, "differs from the recorded input"):
+                compare(folder)
+
     def test_constraint_benchmark_cli_without_pythonpath(self):
         process = subprocess.run(
             [sys.executable, "-B", "-m", "benchmark.run_benchmark",

@@ -43,16 +43,20 @@ settings, fingerprints, per-family validation data and display summaries.
 Obsolete smoke-test records and the reproducible validation aggregate are not
 retained in the checked-in results; the results guide records why they were removed.
 `results/scaw_revision/fresh_inputs.zip` is the canonical archive of all 12 fresh
-families, including FASTA, truth, metadata and raw simulator files. The baseline
-comparison and browser read it directly; an extracted `fresh_inputs/` directory
-is unnecessary. An extracted copy was removed only after checking that all 408
-files were byte-identical to the ZIP entries. Extract the archive to a scratch
-directory when inspecting raw runs.
+families, including FASTA, truth, metadata and raw simulator files. Its `details/`
+folder also contains the three supporting TSVs: per-family results, input
+fingerprints and validation sensitivity. This leaves six files in the supplied
+results directory, including its README. The baseline comparison and browser
+read the archive directly; an extracted `fresh_inputs/` directory is unnecessary.
+All 408 simulation files and the three detail tables were verified byte-for-byte
+when packing them. Extract the archive to a scratch directory for inspection.
 
 `run_scaw_revision --fresh-indelible` still writes both the raw directory and ZIP
 in its new output folder. After a successful run, an extracted copy may be
 removed only after verifying it against the archive. Keep new experiments in
 separate output directories; existing output and overwrite rules are unchanged.
+Baseline comparison accepts both packed detail tables and loose tables from new
+runs, preferring loose tables when present.
 Python `__pycache__/` directories are disposable and ignored by Git. Do not
 remove source datasets or unique result artifacts as part of routine cleanup.
 
