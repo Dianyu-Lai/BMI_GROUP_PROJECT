@@ -4,7 +4,7 @@ INDELible 1.03 generates protein alignments under WAG, JTT or LG, including evol
 
 ## Install and configure
 
-Install the [Python dependencies](../../README.md#dependencies) and [INDELible 1.03](http://abacus.gene.ucl.ac.uk/software/indelible/). Place the executable in the repository's `.tools/indelible/` directory or on `PATH`. For another location, set its path in the current terminal:
+Install the [Python dependencies](../../README.md#dependencies) and [INDELible 1.03](https://docs.rc.ufl.edu/software/apps/indelible/). Place the executable in the repository's `.tools/indelible/` directory or on `PATH`. For another location, set its path in the current terminal:
 
 | Shell | Executable path |
 | --- | --- |
