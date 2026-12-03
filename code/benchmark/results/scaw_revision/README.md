@@ -42,4 +42,10 @@ These timings cover the SCAW context stage only.
 | `runtime.tsv` | Context-stage timing measurements. |
 | `general_tuning_smoke.json`, `verification.json` | Historical records from the initial SCAW v2 revision. |
 
+`fresh_inputs.zip` is the canonical input archive. The baseline comparison and
+browser read it directly, so no extracted `fresh_inputs/` directory is required.
+It preserves all 408 input and raw simulator files; extract it to a scratch
+directory for inspection. See the [benchmark workflow guide](../../README.md)
+for entry points, generation requirements and output retention.
+
 The [project guide](../../../../README.md#published-baselines) describes the standalone baselines. The results quantify recovery of simulated evolutionary-rate regimes; they do not establish accuracy on experimentally annotated functional sites or broad generalization across phylogenies and alignment errors.

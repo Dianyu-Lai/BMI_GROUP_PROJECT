@@ -58,7 +58,7 @@ This writes per-site TSV to stdout. The default score is normalized Shannon entr
 | [`code/rvne/`](code/rvne/README.md) | Original RVNE, shared FASTA routines, the scoring CLI and a bundled aligned example. |
 | [`code/scaw_rvne/`](code/scaw_rvne/README.md) | Batched RVNE and segment-constrained contextual scoring (SCAW-RVNE). |
 | [`code/baseline/`](code/baseline/) | Published column-based variability scores. |
-| [`code/benchmark/`](code/benchmark/) | Evaluation, parameter selection, comparisons, ablations and archived benchmark outputs. |
+| [`code/benchmark/`](code/benchmark/README.md) | Evaluation, parameter selection, comparisons, ablations and archived benchmark outputs. |
 | [`code/data_generation/`](code/data_generation/README.md) | INDELible alignments, site truth and benchmark input designs. |
 | [`code/msa_alignment/`](code/msa_alignment/README.md) | MAFFT and ClustalW integration and a real-protein globin alignment comparison. |
 | [`code/frontend/`](code/frontend/) | Local browser interface and Python server. |

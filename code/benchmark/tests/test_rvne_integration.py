@@ -15,6 +15,25 @@ from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, score_referen
 
 
 class IntegrationTests(unittest.TestCase):
+    def test_constraint_benchmark_cli_without_pythonpath(self):
+        process = subprocess.run(
+            [sys.executable, "-B", "-m", "benchmark.run_benchmark",
+             "--size", "8", "--length", "60", "--seed", "7",
+             "--suite", "constraint", "--reference-baselines"],
+            cwd=Path(__file__).resolve().parents[2],
+            env={key: value for key, value in os.environ.items() if key != "PYTHONPATH"},
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(process.returncode, 0, process.stderr)
+        rows = list(csv.DictReader(process.stdout.splitlines(), delimiter="\t"))
+        self.assertEqual({row["method"] for row in rows}, {
+            "entropy_variability", "kl_variability", "jsd_variability",
+            "blosum62_sop_variability", "adjusted_entropy_variability",
+        })
+        for row in rows:
+            for metric in ("auroc", "sensitivity", "specificity", "matched_pair_accuracy"):
+                self.assertTrue(0 <= float(row[metric]) <= 1, (row["method"], metric))
+
     def test_comparison_runs_without_pythonpath(self):
         process = subprocess.run(
             [sys.executable, "-B", "-c",
