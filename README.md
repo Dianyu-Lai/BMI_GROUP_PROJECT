@@ -30,7 +30,7 @@ Results include downloadable site scores, effective settings and SCAW segments. 
 
 ## Command-line scoring
 
-The following commands run from `code/` in PowerShell, CMD or a Unix shell. No `PYTHONPATH` setting is needed.
+The following commands run from `code/` in PowerShell, CMD or a Unix shell.
 
 ```text
 cd code
