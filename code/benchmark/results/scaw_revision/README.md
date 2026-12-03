@@ -38,9 +38,21 @@ These timings cover the SCAW context stage only.
 | `baseline_summary.tsv` | RVNE and column-only baselines on the same 12 INDELible inputs, using a shared mask and coverage multiplier. |
 | `parameters.json` | Study settings and method-specific decision thresholds. |
 | `inputs.tsv`, `fresh_inputs.zip` | Input fingerprints, alignments, truth labels and simulation metadata. |
-| `validation_sensitivity.tsv`, `validation_summary.tsv` | Penalty sensitivity on validation data. |
+| `validation_sensitivity.tsv` | Per-family penalty sensitivity on validation data; source for validation summaries. |
 | `runtime.tsv` | Context-stage timing measurements. |
-| `general_tuning_smoke.json`, `verification.json` | Historical records from the initial SCAW v2 revision. |
+
+Only the nine files in this directory are retained for the current report,
+browser, baseline recomputation and input provenance. Two obsolete records from
+the initial revision were removed: `general_tuning_smoke.json` used different
+RVNE/context settings, and `verification.json` referred to old test paths and
+counts. Neither was consumed by the application or benchmark runners.
+
+The redundant `validation_summary.tsv` was also removed after reproducing all
+171 summary rows from the 72 rows in `validation_sensitivity.tsv` with
+`run_rvne_benchmark.summarize` and `run_scaw_revision.METRICS` (counts, means and
+standard deviations agree within 1e-12). A new `run_scaw_revision` run still
+exports the validation summary as before; the checked-in report keeps only its
+per-family source table to avoid storing both representations.
 
 `fresh_inputs.zip` is the canonical input archive. The baseline comparison and
 browser read it directly, so no extracted `fresh_inputs/` directory is required.

@@ -39,7 +39,9 @@ This uses the runner's full default training/validation cohort and parameter gri
 ## Archived results and generated files
 
 Keep the [SCAW study results](results/scaw_revision/README.md), including its
-settings, fingerprints, validation tables and historical verification records.
+settings, fingerprints, per-family validation data and display summaries.
+Obsolete smoke-test records and the reproducible validation aggregate are not
+retained in the checked-in results; the results guide records why they were removed.
 `results/scaw_revision/fresh_inputs.zip` is the canonical archive of all 12 fresh
 families, including FASTA, truth, metadata and raw simulator files. The baseline
 comparison and browser read it directly; an extracted `fresh_inputs/` directory
