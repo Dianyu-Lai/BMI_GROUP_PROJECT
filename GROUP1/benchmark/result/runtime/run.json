@@ -1,0 +1,17 @@
+{
+  "measured_at_utc": "2026-12-08T11:45:13.753038+00:00",
+  "python": "3.13.5",
+  "numpy": "2.5.2",
+  "system": "Windows-11-10.0.26300-SP0",
+  "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "openblas_threads": "1",
+  "max_gap": 0.3,
+  "warmup_runs": 1,
+  "repeats": 3,
+  "parameter_members": {
+    "benchmark1": "domain_retuning/synthetic_parameters/parameters.json",
+    "benchmark2": "pfam_followup_parameter_grid/parameters_by_auprc.json"
+  },
+  "scope": "In-memory alignment to score vector, including sequence weighting and gap handling",
+  "aggregation": "Median across per-alignment medians"
+}

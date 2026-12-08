@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330"><rect width="960" height="330" fill="white"/>
+<text x="30" y="33" fill="#19263a" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="700">Detection of short conserved motifs</text>
+<text x="30" y="56" fill="#53657b" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="400">Points are test-family means.</text>
+<circle cx="520.00" cy="52.00" r="3" fill="#53657b" fill-opacity="1.0"/>
+<text x="528" y="56" fill="#19263a" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">Paper RVNE</text>
+<circle cx="624.00" cy="52.00" r="3" fill="#166b9a" fill-opacity="1.0"/>
+<text x="632" y="56" fill="#19263a" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">Retuned RVNE</text>
+<circle cx="728.00" cy="52.00" r="3" fill="#824f91" fill-opacity="1.0"/>
+<text x="736" y="56" fill="#19263a" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">Uniform (A)</text>
+<circle cx="832.00" cy="52.00" r="3" fill="#087a66" fill-opacity="1.0"/>
+<text x="840" y="56" fill="#19263a" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">SCAW (D)</text>
+<text x="75" y="86" fill="#19263a" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">AUPRC</text>
+<text x="75" y="104" fill="#53657b" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">AUPRC</text>
+<line x1="75.00" y1="265.00" x2="435.00" y2="265.00" stroke="#dfe6f0" stroke-width="1"/>
+<text x="67" y="269" fill="#19263a" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">0.00</text>
+<line x1="75.00" y1="227.50" x2="435.00" y2="227.50" stroke="#dfe6f0" stroke-width="1"/>
+<text x="67" y="231.5" fill="#19263a" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">0.25</text>
+<line x1="75.00" y1="190.00" x2="435.00" y2="190.00" stroke="#dfe6f0" stroke-width="1"/>
+<text x="67" y="194" fill="#19263a" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">0.50</text>
+<line x1="75.00" y1="152.50" x2="435.00" y2="152.50" stroke="#dfe6f0" stroke-width="1"/>
+<text x="67" y="156.5" fill="#19263a" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">0.75</text>
+<line x1="75.00" y1="115.00" x2="435.00" y2="115.00" stroke="#dfe6f0" stroke-width="1"/>
+<text x="67" y="119" fill="#19263a" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">1.00</text>
+<text x="111" y="284" fill="#19263a" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">3</text>
+<text x="255" y="284" fill="#19263a" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">5</text>
+<text x="399" y="284" fill="#19263a" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">8</text>
+<text x="255" y="303" fill="#19263a" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400">Motif length (residues)</text>
+<line x1="111.00" y1="197.24" x2="255.00" y2="193.94" stroke="#53657b" stroke-width="2"/>
+<line x1="255.00" y1="193.94" x2="399.00" y2="173.93" stroke="#53657b" stroke-width="2"/>
+<circle cx="111.00" cy="197.24" r="3" fill="#53657b" fill-opacity="1.0"/>
+<circle cx="255.00" cy="193.94" r="3" fill="#53657b" fill-opacity="1.0"/>
+<circle cx="399.00" cy="173.93" r="3" fill="#53657b" fill-opacity="1.0"/>
+<line x1="111.00" y1="164.49" x2="255.00" y2="162.41" stroke="#166b9a" stroke-width="2"/>
+<line x1="255.00" y1="162.41" x2="399.00" y2="150.07" stroke="#166b9a" stroke-width="2"/>
+<circle cx="111.00" cy="164.49" r="3" fill="#166b9a" fill-opacity="1.0"/>
+<circle cx="255.00" cy="162.41" r="3" fill="#166b9a" fill-opacity="1.0"/>
+<circle cx="399.00" cy="150.07" r="3" fill="#166b9a" fill-opacity="1.0"/>
+<line x1="111.00" y1="180.58" x2="255.00" y2="124.07" stroke="#824f91" stroke-width="2"/>
+<line x1="255.00" y1="124.07" x2="399.00" y2="118.48" stroke="#824f91" stroke-width="2"/>
+<circle cx="111.00" cy="180.58" r="3" fill="#824f91" fill-opacity="1.0"/>
+<circle cx="255.00" cy="124.07" r="3" fill="#824f91" fill-opacity="1.0"/>
+<circle cx="399.00" cy="118.48" r="3" fill="#824f91" fill-opacity="1.0"/>
+<line x1="111.00" y1="133.46" x2="255.00" y2="119.46" stroke="#087a66" stroke-width="2"/>
+<line x1="255.00" y1="119.46" x2="399.00" y2="117.85" stroke="#087a66" stroke-width="2"/>
+<circle cx="111.00" cy="133.46" r="3" fill="#087a66" fill-opacity="1.0"/>
+<circle cx="255.00" cy="119.46" r="3" fill="#087a66" fill-opacity="1.0"/>
+<circle cx="399.00" cy="117.85" r="3" fill="#087a66" fill-opacity="1.0"/>
+<text x="555" y="86" fill="#19263a" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700">Motif IoU</text>
+<text x="555" y="104" fill="#53657b" text-anchor="start" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">Motif IoU</text>
+<line x1="555.00" y1="265.00" x2="915.00" y2="265.00" stroke="#dfe6f0" stroke-width="1"/>
+<text x="547" y="269" fill="#19263a" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">0.00</text>
+<line x1="555.00" y1="227.50" x2="915.00" y2="227.50" stroke="#dfe6f0" stroke-width="1"/>
+<text x="547" y="231.5" fill="#19263a" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">0.25</text>
+<line x1="555.00" y1="190.00" x2="915.00" y2="190.00" stroke="#dfe6f0" stroke-width="1"/>
+<text x="547" y="194" fill="#19263a" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">0.50</text>
+<line x1="555.00" y1="152.50" x2="915.00" y2="152.50" stroke="#dfe6f0" stroke-width="1"/>
+<text x="547" y="156.5" fill="#19263a" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">0.75</text>
+<line x1="555.00" y1="115.00" x2="915.00" y2="115.00" stroke="#dfe6f0" stroke-width="1"/>
+<text x="547" y="119" fill="#19263a" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">1.00</text>
+<text x="591" y="284" fill="#19263a" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">3</text>
+<text x="735" y="284" fill="#19263a" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">5</text>
+<text x="879" y="284" fill="#19263a" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="11" font-weight="400">8</text>
+<text x="735" y="303" fill="#19263a" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="400">Motif length (residues)</text>
+<line x1="591.00" y1="246.85" x2="735.00" y2="237.14" stroke="#53657b" stroke-width="2"/>
+<line x1="735.00" y1="237.14" x2="879.00" y2="220.81" stroke="#53657b" stroke-width="2"/>
+<circle cx="591.00" cy="246.85" r="3" fill="#53657b" fill-opacity="1.0"/>
+<circle cx="735.00" cy="237.14" r="3" fill="#53657b" fill-opacity="1.0"/>
+<circle cx="879.00" cy="220.81" r="3" fill="#53657b" fill-opacity="1.0"/>
+<line x1="591.00" y1="241.92" x2="735.00" y2="230.01" stroke="#166b9a" stroke-width="2"/>
+<line x1="735.00" y1="230.01" x2="879.00" y2="214.39" stroke="#166b9a" stroke-width="2"/>
+<circle cx="591.00" cy="241.92" r="3" fill="#166b9a" fill-opacity="1.0"/>
+<circle cx="735.00" cy="230.01" r="3" fill="#166b9a" fill-opacity="1.0"/>
+<circle cx="879.00" cy="214.39" r="3" fill="#166b9a" fill-opacity="1.0"/>
+<line x1="591.00" y1="226.33" x2="735.00" y2="207.31" stroke="#824f91" stroke-width="2"/>
+<line x1="735.00" y1="207.31" x2="879.00" y2="191.82" stroke="#824f91" stroke-width="2"/>
+<circle cx="591.00" cy="226.33" r="3" fill="#824f91" fill-opacity="1.0"/>
+<circle cx="735.00" cy="207.31" r="3" fill="#824f91" fill-opacity="1.0"/>
+<circle cx="879.00" cy="191.82" r="3" fill="#824f91" fill-opacity="1.0"/>
+<line x1="591.00" y1="161.56" x2="735.00" y2="150.61" stroke="#087a66" stroke-width="2"/>
+<line x1="735.00" y1="150.61" x2="879.00" y2="134.17" stroke="#087a66" stroke-width="2"/>
+<circle cx="591.00" cy="161.56" r="3" fill="#087a66" fill-opacity="1.0"/>
+<circle cx="735.00" cy="150.61" r="3" fill="#087a66" fill-opacity="1.0"/>
+<circle cx="879.00" cy="134.17" r="3" fill="#087a66" fill-opacity="1.0"/>
+</svg>

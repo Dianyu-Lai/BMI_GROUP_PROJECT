@@ -1,0 +1,25 @@
+{
+  "method": "scaw-rvne",
+  "rvne": {
+    "r": 0.05,
+    "s1": 0.25,
+    "s2": 0.15
+  },
+  "context": {
+    "penalty_scale": 1.0
+  },
+  "context_version": "scaw-v2",
+  "max_gap": 0.3,
+  "batch_size": 256,
+  "segment_thresholds": null,
+  "context_derived": {
+    "window_radius": 3,
+    "center_weight": 0.5,
+    "noise_variance": 0.018980737935505813,
+    "penalty": 0.18970155315281959,
+    "scorable_columns": 148,
+    "solver": "PELT",
+    "minimum_scorable_segment": 1,
+    "maximum_segment": null
+  }
+}
