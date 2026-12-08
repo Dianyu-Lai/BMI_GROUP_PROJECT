@@ -1,0 +1,24 @@
+{
+  "alignment_length": 360,
+  "clan": "CL0399",
+  "confidence_interval_status": "one_independent_family",
+  "domain_end": 204,
+  "domain_start": 3,
+  "independent_families": 1,
+  "mapped_positive_columns": [
+    14,
+    15,
+    140,
+    274,
+    314,
+    316
+  ],
+  "mean_gap_fraction": 0.40423976608187134,
+  "pfam_accession": "PF01177.29",
+  "reference_row": "MURI_AQUPY/3-209",
+  "selected_sequence_count": 133,
+  "settings_sha256": "2ff54bfdd8241a756c199f91c280ab7fe4c178c2d9c805f6808e83920910634c",
+  "source_sequence_count": 133,
+  "unique_sequence_count": 133,
+  "validation": "manual_source_cross_check_and_offline_column_replay"
+}

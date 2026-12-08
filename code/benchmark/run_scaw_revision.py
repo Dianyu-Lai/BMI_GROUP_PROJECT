@@ -14,7 +14,7 @@ import numpy as np
 
 from data_generation.indelible import Options, find_executable
 from data_generation.rvne_simulation import simulate, write_simulation
-from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, site_profiles
+from baseline.scoring_methods.rvne import RVNEParameters, site_profiles
 from scaw_rvne import scaw
 from scaw_rvne.rvne_optimized import score_optimized
 from .metrics import select_threshold
@@ -23,8 +23,7 @@ from .run_supplemental_benchmark import load_families
 from .rvne_evaluation import boundary_metrics, region_iou, site_metrics
 
 
-STUDY_RVNE = RVNEParameters(r=.05, s1=.25, s2=.15)
-RVNE_SELECTION = "Highest equal-weight mean of Spearman and AUPRC on the historical validation split"
+STUDY_SETTINGS = Path(__file__).parent / "results" / "scaw_revision" / "parameters.json"
 METRICS = ("spearman", "auroc", "auprc", "sensitivity", "specificity", "scored_fraction",
            "boundary_f1", "boundary_f1_exact", "region_iou", "segments", "false_boundaries",
            "extra_boundaries", "missing_boundaries", "seconds")
@@ -108,6 +107,8 @@ def main():
                         help="include a generated supplemental suite manifest (repeatable)")
     args = parser.parse_args()
     try:
+        settings = json.loads(STUDY_SETTINGS.read_text(encoding="utf-8"))
+        rvne = RVNEParameters(**settings["rvne"])
         executable = find_executable()
         supplemental = [family for path in args.manifest for family in load_families(path)]
         if len({family.seed for family in supplemental}) != len(supplemental):
@@ -115,7 +116,6 @@ def main():
     except (OSError, ValueError, KeyError) as exc:
         parser.error(str(exc))
     args.output.mkdir(parents=True, exist_ok=False)
-    rvne = STUDY_RVNE
     generate = partial(simulate, executable=executable)
     validation = families(BASE_SPECS, VALIDATION, generate)
     thresholds, sensitivity = calibrate(validation, rvne)
@@ -124,7 +124,7 @@ def main():
     parameters = {"context_version": scaw.METHOD_VERSION, "rvne": asdict(rvne),
                   "context": asdict(scaw.ContextParameters()), "thresholds": thresholds,
                   "default_selection": "c=1, radius=3, center=0.5 fixed before test evaluation",
-                  "rvne_source": RVNE_SELECTION,
+                  "rvne_source": settings["rvne_source"],
                   "threshold_source": "24 INDELible 1.03 validation families; calibrated per method",
                   "implementation_sha256": hashlib.sha256(
                       Path(scaw.__file__).read_bytes()).hexdigest(),

@@ -4,7 +4,7 @@ INDELible 1.03 generates protein alignments under WAG, JTT or LG, including evol
 
 ## Install and configure
 
-Install the [Python dependencies](../../README.md#dependencies) and [INDELible 1.03](https://docs.rc.ufl.edu/software/apps/indelible/). Place the executable in the repository's `.tools/indelible/` directory or on `PATH`. For another location, set its path in the current terminal:
+Install the [Python dependencies](../README.md#dependencies) and [INDELible 1.03](https://docs.rc.ufl.edu/software/apps/indelible/). Place the executable on `PATH` or in `.tools/indelible/` next to the extracted `code/` folder. For another location, set its path in the current terminal.
 
 | Shell | Executable path |
 | --- | --- |
@@ -20,7 +20,7 @@ The CLI option `--indelible-bin` overrides the environment setting. Run the comm
 python -m data_generation --scenario three-rate-blocks --size 20 --length 120 --seed 42 --insertion-rate 0.05 --deletion-rate 0.05 --output-dir data_generation/datasets/example_42
 ```
 
-The output directory must be new. It contains `alignment.fasta`, `ground_truth.tsv`, `unaligned.fasta`, `metadata.json` and raw simulator outputs. Upload `alignment.fasta` in the [browser demo](../../README.md#browser-demo) to score it.
+The output directory must be new. It contains `alignment.fasta`, `ground_truth.tsv`, `unaligned.fasta`, `metadata.json` and raw simulator outputs. Upload `alignment.fasta` in the [browser demo](../README.md#browser-demo) to score it.
 
 Defaults are 50 sequences, 240 ancestral sites, divergence 0.7, seed 1, WAG and zero insertion/deletion rates. Indels can change the final alignment length. The `indels` scenario targets 20% gap occupancy when both event rates are zero. Use `--help` for available scenarios and options.
 

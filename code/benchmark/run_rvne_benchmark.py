@@ -1,4 +1,4 @@
-"""Tune and evaluate RVNE variants on independent synthetic protein alignments."""
+"""Evaluate RVNE variants with frozen settings on synthetic protein alignments."""
 
 import argparse
 import csv
@@ -6,7 +6,7 @@ import json
 import platform
 from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, replace
+from dataclasses import dataclass
 from itertools import product
 from pathlib import Path
 from statistics import mean, median, stdev
@@ -17,19 +17,17 @@ import numpy as np
 
 from data_generation.indelible import Options, find_executable
 from data_generation.rvne_simulation import SCENARIOS, Simulation, simulate, write_simulation
-from rvne.src.msa_conservation.scoring.rvne import (
-    DEFAULT_PARAMETERS, RVNEParameters, SiteProfiles, paper_parameter_grid,
+from baseline.scoring_methods.rvne import (
+    RVNEParameters, SiteProfiles, paper_parameter_grid,
     score_reference, site_profiles,
 )
 from scaw_rvne.rvne_optimized import score_grid, score_optimized
-from scaw_rvne.scaw import (ContextParameters, METHOD_VERSION, context_from_settings, contextual_scores)
+from scaw_rvne.scaw import ContextParameters, context_from_settings, contextual_scores
 from .metrics import select_threshold
 from .rvne_evaluation import boundary_metrics, comparator_profiles, correlations, region_iou, site_metrics
 
 
-CONTEXT = ContextParameters()
 BASE_SPECS = tuple({"scenario": name} for name in SCENARIOS)
-TRAINING = (101, 102, 103)
 VALIDATION = (201, 202, 203)
 HELD_OUT = (301, 302, 303, 304)
 CONTEXT_METHODS = {"E2": "uniform", "E3": "gaussian",
@@ -63,104 +61,6 @@ def families(specs: tuple[dict, ...], seed_groups: tuple[int, ...], generate=sim
         name = spec.get("scenario", "blocks")
         result.append(Family(seed, name, spec, sim, site_profiles(sim.alignment)))
     return result
-
-
-def grid_objectives(inputs: list[Family], grid: tuple[RVNEParameters, ...]) -> np.ndarray:
-    """Return family-by-setting Spearman correlations, excluding uniform targets."""
-    rows = []
-    for family in inputs:
-        select = family.sites.valid
-        truth = family.truth.truth[select]
-        if len(np.unique(truth)) > 1:
-            scores = score_grid(family.sites, grid) * family.sites.coverage[select]
-            rows.append(correlations(scores, truth, rank=True))
-    if not rows:
-        raise ValueError("parameter search needs families with variable ground truth and usable columns")
-    return np.asarray(rows)
-
-
-def _averages(values: np.ndarray) -> np.ndarray:
-    available = np.isfinite(values).sum(axis=0)
-    return np.divide(np.nansum(values, axis=0), available,
-                     out=np.full(values.shape[1], -np.inf), where=available > 0)
-
-
-def _sorted(values: np.ndarray, grid: tuple[RVNEParameters, ...]) -> list[int]:
-    return sorted(range(len(grid)), key=lambda i: (
-        -round(float(values[i]), 12), sum(abs(a-b) for a,b in zip(
-            asdict(grid[i]).values(), asdict(DEFAULT_PARAMETERS).values())), grid[i]))
-
-
-def select_parameters(training: list[Family], validation: list[Family]) -> tuple[dict, list[dict]]:
-    """Select a global RVNE setting, then segment and window settings."""
-    coarse = paper_parameter_grid()
-    start = perf_counter()
-    by_family = grid_objectives(training, coarse)
-    grid_seconds = perf_counter() - start
-    coarse_means = _averages(by_family)
-    ranking = _sorted(coarse_means, coarse)
-    best_training = coarse[ranking[0]]
-    local_values = []
-    for parameter, limit in zip(asdict(best_training).values(), (1., 1., .99)):
-        local_values.append(sorted({round(min(limit, max(0., parameter + delta)), 4)
-                                    for delta in (-.05, 0., .05)}))
-    candidates = tuple(sorted({DEFAULT_PARAMETERS, *(coarse[i] for i in ranking[:12]),
-                               *(RVNEParameters(*vals) for vals in product(*local_values))}))
-    validation_objectives = grid_objectives(validation, candidates)
-    validation_means = _averages(validation_objectives)
-    order = _sorted(validation_means, candidates)
-    chosen = candidates[order[0]]
-    scores = [score_optimized(family.sites, chosen) for family in validation]
-    tuning_rows = [
-        {"stage": "coarse", **asdict(params), "mean_spearman": float(coarse_means[i])}
-        for i, params in enumerate(coarse)
-    ]
-    tuning_rows.extend(
-        {"stage": "refined_validation", **asdict(params), "mean_spearman": float(validation_means[i])}
-        for i, params in enumerate(candidates)
-    )
-    chosen_segmentation = (float("-inf"), CONTEXT)
-    # One context parameter; no window/support/length search in v2.
-    for multiplier in (1., .5, 2.):
-        context = replace(CONTEXT, penalty_scale=multiplier)
-        f1, rho = [], []
-        for family, raw in zip(validation, scores):
-            fitted = contextual_scores(raw, family.sites.coverage, "scaw", context)
-            if family.truth.boundaries:
-                boundaries = tuple(segment.stop for segment in fitted.segments[:-1])
-                f1.append(boundary_metrics(boundaries, family.truth.boundaries)[-1])
-            valid = family.sites.valid
-            correlation = float(correlations(fitted.scores[valid], family.truth.truth[valid], rank=True))
-            if np.isfinite(correlation):
-                rho.append(correlation)
-        objective = mean(f1)
-        tuning_rows.append({"stage": "context_validation", "penalty_scale": multiplier,
-                            "boundary_f1": objective, "mean_spearman": mean(rho)})
-        if objective > chosen_segmentation[0] + 1e-12:
-            chosen_segmentation = objective, context
-    chosen_window = (next(row["mean_spearman"] for row in tuning_rows
-                          if row["stage"] == "context_validation" and
-                          row["penalty_scale"] == chosen_segmentation[1].penalty_scale),
-                     chosen_segmentation[1])
-
-    regimes = [f.scenario for f in validation if
-               np.unique(f.truth.truth[f.sites.valid]).size > 1]
-    per_regime = {}
-    for scenario in sorted(set(regimes)):
-        means = _averages(validation_objectives[np.array(regimes) == scenario])
-        best = _sorted(means, candidates)[0]
-        per_regime[scenario] = {"best_parameters": asdict(candidates[best]),
-                                "best_spearman": float(means[best]),
-                                "global_selection_spearman": float(means[candidates.index(chosen)])}
-    return {
-        "reference": asdict(DEFAULT_PARAMETERS), "training_coarse_best": asdict(best_training),
-        "context_version": METHOD_VERSION, "rvne": asdict(chosen), "context": asdict(chosen_window[1]), "coarse_count": len(coarse),
-        "training_grid_seconds": grid_seconds, "refined_count": len(candidates),
-        "validation_spearman": float(validation_means[order[0]]),
-        "reference_validation_spearman": float(validation_means[candidates.index(DEFAULT_PARAMETERS)]),
-        "validation_boundary_f1": chosen_segmentation[0], "validation_context_spearman": chosen_window[0],
-        "validation_by_scenario": per_regime,
-    }, tuning_rows
 
 
 def methods(family: Family, retuned: RVNEParameters, context: ContextParameters) -> dict:
@@ -320,18 +220,18 @@ def write_tsv(path: Path, rows: list[dict]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--mode", choices=("tune", "benchmark", "all"), default="all")
-    parser.add_argument("--parameters", type=Path, help="previously frozen tuning JSON")
+    parser.add_argument("--parameters", type=Path, required=True, help="frozen RVNE/context JSON")
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--sweep", action="store_true", help="include held-out one-factor sweeps")
     args = parser.parse_args()
     if args.repeats < 2:
         parser.error("at least two timing repeats are required")
-    if args.mode == "benchmark" and args.parameters is None:
-        parser.error("benchmark mode requires --parameters")
     try:
+        selected = json.loads(args.parameters.read_text(encoding="utf-8"))
+        rvne = RVNEParameters(**selected["rvne"])
+        context = context_from_settings(selected["context"])
         executable = find_executable()
-    except OSError as exc:
+    except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(2, f"error: {exc}\n")
     raw_root = args.output / "simulated_inputs"
     if raw_root.exists():
@@ -347,17 +247,9 @@ def main() -> int:
     model_sweeps = tuple({"model": model} for model in ("JTT", "LG"))
     args.output.mkdir(parents=True, exist_ok=True)
     validation = families(BASE_SPECS, VALIDATION, generate)
-    if args.mode in ("tune", "all"):
-        selected, tuning = select_parameters(families(BASE_SPECS, TRAINING, generate), validation)
-        write_tsv(args.output / "tuning.tsv", tuning)
-    else:
-        selected = json.loads(args.parameters.read_text(encoding="utf-8"))
-    rvne = RVNEParameters(**selected["rvne"])
-    context = context_from_settings(selected["context"])
     thresholds = calibration_thresholds(validation, rvne, context)
     # Recalibrate after an algorithm revision; never reuse v1 decision thresholds.
     selected["thresholds"] = thresholds
-    selected["training_seed_groups"] = TRAINING
     selected["validation_seed_groups"] = VALIDATION
     selected["test_seed_groups"] = HELD_OUT
     selected["python"] = platform.python_version()
@@ -365,17 +257,16 @@ def main() -> int:
     selected["simulator"] = "INDELible 1.03"
     (args.output / "parameters.json").write_text(
         json.dumps(selected, allow_nan=False, indent=2) + "\n", encoding="utf-8")
-    if args.mode != "tune":
-        rows = evaluation_rows(families(BASE_SPECS, HELD_OUT, generate), rvne, context, thresholds)
-        write_tsv(args.output / "test_families.tsv", rows)
-        write_tsv(args.output / "test_summary.tsv", summarize(rows))
-        if args.sweep:
-            rows = evaluation_rows(families(SWEEPS + model_sweeps, (401, 402, 403), generate),
-                                   rvne, context, thresholds)
-            write_tsv(args.output / "sweep_families.tsv", rows)
-            write_tsv(args.output / "sweep_summary.tsv", summarize(rows))
-        write_tsv(args.output / "runtime.tsv", runtime_rows(args.repeats, generate))
-    print(f"Wrote {args.mode} outputs to {args.output}")
+    rows = evaluation_rows(families(BASE_SPECS, HELD_OUT, generate), rvne, context, thresholds)
+    write_tsv(args.output / "test_families.tsv", rows)
+    write_tsv(args.output / "test_summary.tsv", summarize(rows))
+    if args.sweep:
+        rows = evaluation_rows(families(SWEEPS + model_sweeps, (401, 402, 403), generate),
+                               rvne, context, thresholds)
+        write_tsv(args.output / "sweep_families.tsv", rows)
+        write_tsv(args.output / "sweep_summary.tsv", summarize(rows))
+    write_tsv(args.output / "runtime.tsv", runtime_rows(args.repeats, generate))
+    print(f"Wrote benchmark outputs to {args.output}")
     return 0
 
 

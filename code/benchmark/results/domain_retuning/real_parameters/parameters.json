@@ -1,0 +1,56 @@
+{
+  "context_version": "scaw-v2",
+  "context": {
+    "penalty_scale": 1.0
+  },
+  "selection_domain": "real",
+  "rvne_tuning": {
+    "validation_seed_groups": [],
+    "test_seed_groups": [],
+    "eligible_validation_msas": 24,
+    "validation_msas": 24,
+    "eligible_case_ids": [
+      "2nlr_A_hssp-filtered",
+      "1ab8_A_hssp-filtered",
+      "1sox_A_hssp-filtered",
+      "1ofd_A_hssp-filtered",
+      "1i6p_A_hssp-filtered",
+      "1djl_A_hssp-filtered",
+      "1alk_A_hssp-filtered",
+      "1elq_A_hssp-filtered",
+      "1dgs_A_hssp-filtered",
+      "1cz1_A_hssp-filtered",
+      "1rtf_B_hssp-filtered",
+      "1gdh_A_hssp-filtered",
+      "1cd5_A_hssp-filtered",
+      "1czf_A_hssp-filtered",
+      "1cb7_B_hssp-filtered",
+      "2ts1__hssp-filtered",
+      "1bqc_A_hssp-filtered",
+      "1i7q_B_hssp-filtered",
+      "1qj4_A_hssp-filtered",
+      "1oas_A_hssp-filtered",
+      "1p1x_B_hssp-filtered",
+      "1nsj__hssp-filtered",
+      "1xyz_A_hssp-filtered",
+      "1bh2__hssp-filtered"
+    ],
+    "grid_size": 1331,
+    "column_rvne_validation_mean_auroc": 0.9203960949042336,
+    "rvne_validation_mean_auroc": 0.918820015362242
+  },
+  "objective": "mean per-MSA AUROC at maximum 30% column gaps",
+  "dataset": "data/parameter_retuning/csa_validation.zip",
+  "dataset_sha256": "8f0cb2f5a5ba3c3eae79d2f53cd5b19970a779e802dad835bd82b53096c4022a",
+  "runner_sha256": "2e117382649524a42d9a9f195362b438d3e6e39f37ceb77ac9265f89337653b5",
+  "column_rvne": {
+    "r": 0.3,
+    "s1": 0.9,
+    "s2": 0.2
+  },
+  "rvne": {
+    "r": 0.3,
+    "s1": 0.9,
+    "s2": 0.3
+  }
+}

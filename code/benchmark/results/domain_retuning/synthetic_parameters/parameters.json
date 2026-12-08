@@ -1,0 +1,59 @@
+{
+  "context_version": "scaw-v2",
+  "context": {
+    "penalty_scale": 1.0
+  },
+  "selection_domain": "synthetic",
+  "rvne_tuning": {
+    "validation_seed_groups": [
+      201,
+      202,
+      203
+    ],
+    "test_seed_groups": [
+      401,
+      402,
+      403,
+      404
+    ],
+    "eligible_validation_msas": 18,
+    "validation_msas": 24,
+    "eligible_case_ids": [
+      "20102",
+      "20103",
+      "20104",
+      "20105",
+      "20106",
+      "20107",
+      "20202",
+      "20203",
+      "20204",
+      "20205",
+      "20206",
+      "20207",
+      "20302",
+      "20303",
+      "20304",
+      "20305",
+      "20306",
+      "20307"
+    ],
+    "grid_size": 1331,
+    "column_rvne_validation_mean_auroc": 0.9363845218283449,
+    "rvne_validation_mean_auroc": 0.9785541837189154
+  },
+  "objective": "mean per-MSA AUROC at maximum 30% column gaps",
+  "dataset": "data/parameter_retuning/indelible_inputs.zip",
+  "dataset_sha256": "7c2a504b3b42a05468b93da28fd75f0e247f0ca03f6700e6f45e9df35d834fe3",
+  "runner_sha256": "2e117382649524a42d9a9f195362b438d3e6e39f37ceb77ac9265f89337653b5",
+  "column_rvne": {
+    "r": 0.1,
+    "s1": 0.7,
+    "s2": 0.5
+  },
+  "rvne": {
+    "r": 0.1,
+    "s1": 0.5,
+    "s2": 0.4
+  }
+}

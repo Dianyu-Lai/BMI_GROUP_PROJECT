@@ -1,0 +1,18 @@
+{
+  "bootstrap_draws": 10000,
+  "bootstrap_seed": 2071,
+  "bootstrap_unit": "reference_uniprot_accession",
+  "families": 4,
+  "frozen_parameters_sha256": "8c96aaca4acdde460b9edd7e04d138a51c8b8ec431994a4460925e3094f42364",
+  "gap_thresholds": [
+    0.3,
+    0.5
+  ],
+  "methods": 12,
+  "observations_sha256": "102ec6f84ecde24a693cff78e978506fa5e6c5224de02c43c81a806f876c10d7",
+  "reference_proteins": 3,
+  "sequence_selection_seed": 2071,
+  "source_type": "bounded_browse_verified_cohort",
+  "status": "passed",
+  "verified_residues": 19
+}

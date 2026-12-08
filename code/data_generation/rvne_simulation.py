@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from rvne.src.msa_conservation.msa import Alignment
+from baseline.msa import Alignment
 from .indelible import LengthModel, Options, find_executable, partition_seed, run_partition
 
 

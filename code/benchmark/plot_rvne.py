@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from data_generation.rvne_simulation import simulate
-from rvne.src.msa_conservation.scoring.rvne import site_profiles
+from baseline.scoring_methods.rvne import site_profiles
 from scaw_rvne.rvne_optimized import score_optimized
 from scaw_rvne.scaw import contextual_scores
 

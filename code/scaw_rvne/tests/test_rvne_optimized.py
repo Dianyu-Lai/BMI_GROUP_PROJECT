@@ -2,8 +2,8 @@ import unittest
 
 import numpy as np
 
-from rvne.src.msa_conservation.msa import Alignment
-from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, score_reference, site_profiles
+from baseline.msa import Alignment
+from baseline.scoring_methods.rvne import RVNEParameters, score_reference, site_profiles
 from scaw_rvne.rvne_optimized import score_grid, score_optimized
 
 

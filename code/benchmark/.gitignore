@@ -1,3 +1,14 @@
 /results/*
 !/results/scaw_revision/
 /results/scaw_revision/fresh_inputs/
+!/results/real_world_v1/
+/results/real_world_v1/*
+!/results/real_world_v1/README.md
+!/results/real_world_v1/pilot_pf01177/
+!/results/real_world_v1/verified_followup/
+!/results/overview/
+!/results/domain_retuning/
+!/results/real_parameter_grid/
+!/results/pfam_parameter_grid/
+!/results/pfam_expanded_parameter_grid/
+!/results/pfam_followup_parameter_grid/

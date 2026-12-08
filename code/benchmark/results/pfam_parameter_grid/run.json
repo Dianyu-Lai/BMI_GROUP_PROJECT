@@ -1,0 +1,20 @@
+{
+  "dataset": "benchmark2_split.json",
+  "dataset_sha256": "f34c596a3191d9f6422592a074ccfb890e0095f2e48375a89d2157648dfcca0d",
+  "validation_ids": [
+    "P25006_PF00394_214-364",
+    "P25006_PF07732_93-197"
+  ],
+  "context": {
+    "penalty_scale": 1.0
+  },
+  "maximum_gap": 0.3,
+  "score_rounding_places": 12,
+  "aggregation": "unweighted mean of MSA-level metrics",
+  "runner_sha256": "cc233359b59314e91321003b359ff298dd250f26500c1b44affac6e85612bba8",
+  "dataset_type": "mcsa_pfam_partition",
+  "validation_families": [
+    "PF00394",
+    "PF07732"
+  ]
+}

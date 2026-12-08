@@ -1,0 +1,40 @@
+{
+  "context_version": "scaw-v2",
+  "rvne": {
+    "r": 0.1,
+    "s1": 0.5,
+    "s2": 0.4
+  },
+  "context": {
+    "penalty_scale": 1.0
+  },
+  "thresholds": {
+    "v2": 0.847239853449,
+    "v2_segment_mean": 0.898674594714,
+    "fixed_uniform_7": 0.86114537601
+  },
+  "default_selection": "c=1, radius=3, center=0.5 fixed before test evaluation",
+  "rvne_source": "Highest mean per-MSA ROC AUC of SCAW scores on the RVNE paper grid",
+  "rvne_tuning": {
+    "validation_seed_groups": [
+      201,
+      202,
+      203
+    ],
+    "test_seed_groups": [
+      401,
+      402,
+      403,
+      404
+    ],
+    "eligible_validation_msas": 18,
+    "grid_size": 1331,
+    "validation_mean_auroc": 0.9785541837189154
+  },
+  "threshold_source": "24 validation MSAs; calibrated per method",
+  "dataset_sha256": "7c2a504b3b42a05468b93da28fd75f0e247f0ca03f6700e6f45e9df35d834fe3",
+  "implementation_sha256": "249bd1259c21cb78d47d8dd4e63d772eea0524dc6123d70e9859f273723e57f6",
+  "runner_sha256": "b883c9994c6f876ded15c87dab5b979beba137268c3280a93e6d064ddc556ea4",
+  "python": "3.13.5",
+  "numpy": "2.5.2"
+}

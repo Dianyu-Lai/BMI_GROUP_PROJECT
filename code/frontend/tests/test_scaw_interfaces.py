@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from frontend import server
-from rvne.src.msa_conservation.cli import main
+from baseline.cli import main
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -42,7 +42,7 @@ class ScawInterfaceTests(unittest.TestCase):
     def test_cli_override_and_v1_rejection(self):
         with TemporaryDirectory() as directory:
             path = Path(directory)
-            source = ROOT / "code/rvne/data/examples/small_alignment.fasta"
+            source = ROOT / "code/data/example/small_alignment.fasta"
             settings, output = path / "settings.json", path / "sites.tsv"
             main(["score", "--input", str(source), "--method", "scaw-rvne",
                   "--penalty-scale", "2", "--settings-output", str(settings), "--output", str(output)])

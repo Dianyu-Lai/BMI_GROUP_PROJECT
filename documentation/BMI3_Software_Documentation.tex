@@ -1,0 +1,170 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=20mm,includefoot]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,tabularx,booktabs,xcolor,fancyvrb}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{15324B}
+\definecolor{teal}{HTML}{137E82}
+\definecolor{muted}{HTML}{4D6170}
+\definecolor{grid}{HTML}{D7E1E6}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.22}
+\newcommand{\pagehead}[2]{%
+  {\small\sffamily\bfseries\color{teal} BMI3 ALGORITHMS ICA \quad / \quad GROUP 1}\par
+  \vspace{4pt}{\huge\sffamily\bfseries\color{ink} #1}\par
+  {\small\color{muted} #2}\par\vspace{6pt}{\color{grid}\hrule}\vspace{8pt}}
+\newcommand{\heading}[1]{\par\vspace{7pt}{\large\sffamily\bfseries\color{ink} #1}\par\nobreak}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\marker}[3]{\put(#1,#2){\color{teal}\circle*{5}}\put(#1,#2){\raisebox{6pt}{\makebox[0pt]{\scriptsize #3}}}}
+\newcommand{\missing}[1]{\put(#1,32){\color{muted}\makebox[0pt]{\scriptsize\,NA\,}}}
+\newcommand{\gridline}[2]{\put(42,#1){\color{grid}\line(1,0){370}}\put(33,#1){\makebox[0pt][r]{\scriptsize #2}}}
+\begin{document}
+\pagehead{Protein MSA conservation scoring}{Software documentation working copy \quad $\cdot$ \quad Snapshot \texttt{8091e19}}
+
+\heading{1. Install and run}
+\textbf{Purpose.} Score residue conservation along a multiple sequence alignment (MSA) of homologous globular proteins. The command-line tool provides original RVNE, a batched equivalent, and SCAW-RVNE, which uses neighbouring scores within inferred segments.
+
+\textbf{Tested setup.} Windows, Python 3.13.5 and NumPy 2.5.2. The repository lists Python 3.10+ and NumPy \(\geq 1.26,<3\). Aligned input needs no external executables. From the extracted ZIP's root, run the installation and change directory.
+\begin{Verbatim}[fontsize=\small]
+python -m pip install "numpy>=1.26,<3"
+cd code
+\end{Verbatim}
+
+\textbf{Bundled example.} Run the following as one line. Expect a header and 20 site rows on standard output.
+\begin{Verbatim}[fontsize=\scriptsize]
+python -m baseline.cli score --input data/examples/small_alignment.fasta --method rvne
+\end{Verbatim}
+
+\heading{2. Score your own alignment}
+Save an aligned protein FASTA as \file{my_alignment.fasta} in \file{code/}, or supply an absolute path in quotes. FASTA identifiers (the first token after \texttt{>}) must be unique and aligned sequences must have equal lengths. Lowercase is accepted. Hyphens and periods count as gaps. \texttt{B J O U X Z} are accepted but excluded from the standard amino-acid frequencies.
+
+Run this command as one line from \file{code/}. It uses the archived study parameters and writes three output files.
+\begin{Verbatim}[fontsize=\scriptsize]
+python -m baseline.cli score --input my_alignment.fasta --method
+scaw-rvne --settings benchmark/results/scaw_revision/parameters.json --output
+my_scores.tsv --segments-output my_segments.tsv --settings-output my_settings.json
+\end{Verbatim}
+
+\textbf{PowerShell, CMD or shell.} The previous command wraps for print. Join its three displayed lines with a space. Output directories must already exist. Use unused filenames to preserve earlier results.
+
+\heading{3. Select parameters}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{0.29\linewidth}X@{}}
+\toprule
+\textbf{Option} & \textbf{Meaning and defaults} \\
+\midrule
+\file{--method} & \texttt{rvne} (default), \texttt{rvne-optimized}, or \texttt{scaw-rvne}. \\
+\file{--r}, \file{--s1}, \file{--s2} & Background mixture, observed similarity and background similarity. Defaults \(0.8,0.8,0.8\). Study \(0.05,0.25,0.15\). Bounds \(r,s_1\in[0,1]\), \(s_2\in[0,1)\). \\
+\file{--max-gap} & Largest allowed fraction of gaps, default \(0.30\). \\
+\file{--penalty-scale} & Multiplier on SCAW's segmentation penalty, default \(1\), finite and nonnegative. Neighbours are at most three columns away. \\
+\file{--settings} & Loads RVNE and context parameters. Explicit flags override them. Supply the method and gap cutoff explicitly when replaying a custom run. \\
+\bottomrule
+\end{tabularx}}
+
+\newpage
+\pagehead{Read the outputs}{Worked example \quad $\cdot$ \quad An independent eight-column FASTA}
+
+\heading{4. Compare your output with the worked example}
+Use the command on page 1 with the following \file{my_alignment.fasta}.
+\begin{Verbatim}[fontsize=\small]
+>a
+acX-DW-A
+>b
+ACZ.EL-V
+>c
+ATB-EW.A
+>d
+ACJ-QWRA
+\end{Verbatim}
+
+\begin{center}
+{\small\sffamily\bfseries\color{ink} Example SCAW-RVNE profile}\par\vspace{4pt}
+\setlength{\unitlength}{1pt}
+\begin{picture}(430,155)
+\gridline{115}{1.0}
+\gridline{77}{0.5}
+\gridline{39}{0.0}
+\put(42,39){\color{muted}\line(0,1){76}}
+\put(42,39){\color{muted}\line(1,0){370}}
+\put(9,126){\scriptsize Score}
+\put(61,17){\makebox[0pt]{\scriptsize 1}}
+\put(108,17){\makebox[0pt]{\scriptsize 2}}
+\put(155,17){\makebox[0pt]{\scriptsize 3}}
+\put(202,17){\makebox[0pt]{\scriptsize 4}}
+\put(249,17){\makebox[0pt]{\scriptsize 5}}
+\put(296,17){\makebox[0pt]{\scriptsize 6}}
+\put(343,17){\makebox[0pt]{\scriptsize 7}}
+\put(390,17){\makebox[0pt]{\scriptsize 8}}
+\put(227,1){\makebox[0pt]{\small Alignment column}}
+\marker{61}{108.46}{0.914}
+\marker{108}{102.10}{0.830}
+\marker{249}{94.98}{0.737}
+\marker{296}{97.55}{0.770}
+\marker{390}{97.31}{0.767}
+\missing{155}\missing{202}\missing{343}
+\end{picture}
+\end{center}
+{\small\textbf{Figure 1.} Final score from the actual CLI run with the study settings. \textsc{NA} labels empty score fields at column 3 (all ambiguous), 4 (all gaps), and 7 (75\% gaps). Source data are the \file{my_scores.tsv} values from this FASTA.}
+
+\heading{5. Interpret each file}
+{\small
+\begin{tabularx}{\linewidth}{@{}p{0.26\linewidth}X@{}}
+\toprule
+\textbf{Output} & \textbf{How to read it} \\
+\midrule
+\file{my_scores.tsv} & One row per column. \file{raw_rvne} is the RVNE value before smoothing or coverage adjustment. \file{local_estimate} is the contextual value. \file{score} is the estimate times \file{nongap_coverage}. Higher scores indicate stronger conservation. \\
+\file{my_segments.tsv} & One row per inferred segment. Start and end are one-based and inclusive. The example yields one segment spanning 1--8, with five scored columns. \\
+\file{my_settings.json} & Effective parameters and derived SCAW settings, including the segmentation penalty. Keep this file together with the run command. \\
+\bottomrule
+\end{tabularx}}
+
+\newpage
+\pagehead{Optional workflows}{Generation, baseline comparison, and checks}
+
+\heading{6. Generate a test alignment}
+Install INDELible 1.03 and put it on \texttt{PATH}, set \file{INDELIBLE_BIN}, or pass \file{--indelible-bin} with its executable path. From \file{code/}, run the following as one line. Use a new output directory.
+\begin{Verbatim}[fontsize=\scriptsize]
+python -m data_generation --scenario three-rate-blocks --size 6 --length 24 --seed 4681
+  --insertion-rate 0.03 --deletion-rate 0.03 --output-dir generated
+\end{Verbatim}
+Use \file{generated/alignment.fasta} as the scoring input. The generator writes \file{ground_truth.tsv} and \file{metadata.json}. In the tested example the truth and output each have 24 site rows. The final aligned length can differ from the requested ancestral length when indels occur.
+
+\heading{7. Compare baselines or use the browser}
+\textbf{Standalone baselines.} This command writes a TSV to standard output. Larger baseline variability scores indicate greater variability.
+\begin{Verbatim}[fontsize=\scriptsize]
+python -m baseline.cli baselines --input my_alignment.fasta --reference-baselines
+\end{Verbatim}
+\textbf{Browser.} From the extracted ZIP's root, run \file{python code/frontend/server.py} and open \url{http://127.0.0.1:8765/}. The web interface can score uploaded aligned FASTA. Generating a new MSA also needs INDELible. To align unaligned proteins, see \file{code/msa_alignment/README.md} for MAFFT 7 or ClustalW 2.1 setup and the command-line workflow.
+
+\heading{8. Verify installation and locate supporting code}
+From \file{code/}, run the tests for the reference and context implementations.
+\begin{Verbatim}[fontsize=\small]
+python -m unittest discover -s baseline/tests
+python -m unittest discover -s scaw_rvne/tests
+\end{Verbatim}
+
+{\small
+\begin{tabularx}{\linewidth}{@{}p{0.36\linewidth}X@{}}
+\toprule
+\textbf{If you see} & \textbf{Check} \\
+\midrule
+\file{No module named numpy} & Install NumPy using the same Python interpreter that runs the program. \\
+\file{No module named baseline} & Run the scoring command from the extracted \file{code/} directory. \\
+Unequal sequence lengths & Supply aligned FASTA with equal-length rows. \\
+Blank score & Check the gap fraction and whether the column contains standard residues. \\
+\bottomrule
+\end{tabularx}}
+
+See the root \file{README.md} for project navigation and \file{code/benchmark/README.md} for benchmark and archived-result commands.
+
+\heading{Division of work}
+{\small \emph{Group members complete this section with verified names and contributions before finalising the document.}}\par
+\vspace{5pt}
+{\small\textbf{Member}\hspace{0.29\linewidth}\textbf{Contribution}}\par
+{\color{grid}\hrule}
+\vspace{7pt}
+\end{document}
+
+

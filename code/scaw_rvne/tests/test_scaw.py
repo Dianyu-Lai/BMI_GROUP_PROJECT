@@ -96,6 +96,33 @@ class ScawTests(unittest.TestCase):
                                                      2 + .5 * 1 / 1.5])
         np.testing.assert_allclose(result.scores, result.estimates * coverage)
 
+    def test_window_switches_against_original_scalar_formula(self):
+        raw = np.r_[np.zeros(12), [np.nan], np.ones(8), [.75, .9, 1., .95]]
+        coverage = np.linspace(.7, 1., raw.size)
+        legacy = contextual_scores(raw, coverage, "scaw")
+        for segmented, weighted in itertools.product((False, True), repeat=2):
+            fitted = contextual_scores(raw, coverage, "uniform", segment_aware=segmented, center_weighted=weighted)
+            expected = np.full(raw.size, np.nan)
+            for index in np.flatnonzero(np.isfinite(raw)):
+                left, right = 0, raw.size
+                if segmented:
+                    region = next(region for region in legacy.segments if region.start <= index < region.stop)
+                    left, right = region.start, region.stop
+                window = np.arange(max(left, index - 3), min(right, index + 4))
+                valid = window[np.isfinite(raw[window])]
+                neighbors = valid[valid != index]
+                if weighted:
+                    estimate = (.5 * (raw[index] + np.average(raw[neighbors], weights=coverage[neighbors]))
+                                if neighbors.size else raw[index])
+                else:
+                    estimate = np.average(raw[valid], weights=coverage[valid])
+                expected[index] = estimate * coverage[index]
+                self.assertEqual(fitted.window_size[index], len(window))
+            np.testing.assert_allclose(fitted.scores, expected, atol=1e-14)
+            if segmented and weighted:
+                np.testing.assert_array_equal(fitted.scores, legacy.scores)
+                self.assertEqual(fitted.segments, legacy.segments)
+
     def test_invalid_inputs_and_obsolete_settings(self):
         for value in (-1, float("nan"), float("inf"), True, "1"):
             with self.assertRaises(ValueError):

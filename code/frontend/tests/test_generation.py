@@ -5,6 +5,7 @@ from io import StringIO
 import json
 import os
 from pathlib import Path
+from socket import create_connection
 from tempfile import TemporaryDirectory
 from threading import Event, Thread
 from time import monotonic, sleep
@@ -19,7 +20,7 @@ from frontend import server
 from frontend.generation import GenerationError, generate, generation_config, load_generation_options
 from data_generation.indelible import Options, find_executable
 from data_generation.rvne_simulation import SCENARIOS, SUPPLEMENTAL_SCENARIOS, simulate
-from rvne.src.msa_conservation.msa import read_fasta
+from baseline.msa import read_fasta
 
 
 class GenerationValidationTests(unittest.TestCase):
@@ -29,7 +30,7 @@ class GenerationValidationTests(unittest.TestCase):
     def test_example_reads_precomputed_indelible_alignment_and_truth(self):
         with TemporaryDirectory() as directory:
             folder = Path(directory)
-            with patch.object(server, "SCAW_RESULTS", folder):
+            with patch.object(server, "BENCHMARK_INPUTS", folder / "fresh_inputs.zip"):
                 self.assertNotIn("pattern-c", server.example_labels())
                 with ZipFile(folder / "fresh_inputs.zip", "w") as archive:
                     archive.writestr("81103/alignment.fasta", ">a\nAS\n>b\nAT\n")
@@ -106,7 +107,13 @@ class GenerationValidationTests(unittest.TestCase):
 class GenerationHTTPTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.service = server.Workbench(0)
+        try:
+            cls.service = server.Workbench(0)
+            cls.addClassCleanup(cls.service.server_close)
+            with create_connection(cls.service.server_address, timeout=2):
+                pass
+        except PermissionError as exc:
+            raise unittest.SkipTest("This environment blocks loopback HTTP connections") from exc
         cls.thread = Thread(target=cls.service.serve_forever, daemon=True)
         cls.thread.start()
         cls.url = f"http://127.0.0.1:{cls.service.server_port}"
@@ -114,7 +121,6 @@ class GenerationHTTPTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.service.shutdown()
-        cls.service.server_close()
         cls.thread.join()
 
     def request(self, path, body=None):

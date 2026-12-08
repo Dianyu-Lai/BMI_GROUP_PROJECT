@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 
 from data_generation.rvne_simulation import Simulation
-from rvne.src.msa_conservation.msa import read_fasta
-from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, site_profiles
+from baseline.msa import read_fasta
+from baseline.scoring_methods.rvne import RVNEParameters, site_profiles
 from scaw_rvne.scaw import context_from_settings
 from .metrics import roc_auc
 from .run_rvne_benchmark import METRICS, Family, evaluation_rows, summarize, write_tsv
@@ -32,6 +32,28 @@ def read_tsv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle, delimiter="\t"))
 
 
+def family_from_records(row, alignment, truth) -> Family:
+    seed = int(row["seed"])
+    if (alignment.size, alignment.length) != (int(row["size"]), int(row["length"])):
+        raise ValueError(f"alignment dimensions disagree with the manifest for seed {seed}")
+    positions = [int(site["position"]) for site in truth]
+    if positions != list(range(1, alignment.length + 1)):
+        raise ValueError(f"truth must cover every aligned position in order for seed {seed}")
+    rates = np.array([float(site["rate"]) for site in truth])
+    conservation = np.array([float(site["conservation"]) for site in truth])
+    labels = np.array([int(site["conserved"]) for site in truth])
+    markers = np.array([int(site["boundary_before"]) for site in truth])
+    boundaries = tuple(np.flatnonzero(markers).tolist())
+    if (not np.all(np.isfinite(rates) & (rates >= 0)) or
+            not np.all((0 <= conservation) & (conservation <= 1)) or
+            not np.all(np.isin(labels, (0, 1))) or
+            not np.all(np.isin(markers, (0, 1))) or
+            boundaries != tuple((np.flatnonzero(np.diff(rates)) + 1).tolist())):
+        raise ValueError(f"invalid rates, conservation values, labels or boundaries for seed {seed}")
+    simulation = Simulation(alignment, rates, conservation, labels.astype(bool), boundaries)
+    return Family(seed, row["pattern"], row, simulation, site_profiles(alignment))
+
+
 def load_families(manifest: Path) -> list[Family]:
     """Load the supplied alignments and translate one-based boundary markers."""
     families = []
@@ -40,25 +62,7 @@ def load_families(manifest: Path) -> list[Family]:
         truth_path = manifest.parent / row["truth"]
         with fasta.open(encoding="utf-8") as handle:
             alignment = read_fasta(handle)
-        if (alignment.size, alignment.length) != (int(row["size"]), int(row["length"])):
-            raise ValueError(f"alignment dimensions disagree with {manifest}: {fasta}")
-        truth = read_tsv(truth_path)
-        positions = [int(site["position"]) for site in truth]
-        if positions != list(range(1, alignment.length + 1)):
-            raise ValueError(f"truth must cover every aligned position in order: {truth_path}")
-        rates = np.array([float(site["rate"]) for site in truth])
-        conservation = np.array([float(site["conservation"]) for site in truth])
-        labels = np.array([int(site["conserved"]) for site in truth])
-        markers = np.array([int(site["boundary_before"]) for site in truth])
-        boundaries = tuple(np.flatnonzero(markers).tolist())
-        if (not np.all(np.isfinite(rates) & (rates >= 0)) or
-                not np.all((0 <= conservation) & (conservation <= 1)) or
-                not np.all(np.isin(labels, (0, 1))) or
-                not np.all(np.isin(markers, (0, 1))) or
-                boundaries != tuple((np.flatnonzero(np.diff(rates)) + 1).tolist())):
-            raise ValueError(f"invalid rates, conservation values, labels or boundaries: {truth_path}")
-        simulation = Simulation(alignment, rates, conservation, labels.astype(bool), boundaries)
-        families.append(Family(int(row["seed"]), row["pattern"], row, simulation, site_profiles(alignment)))
+        families.append(family_from_records(row, alignment, read_tsv(truth_path)))
     if not families:
         raise ValueError(f"manifest contains no alignments: {manifest}")
     return families

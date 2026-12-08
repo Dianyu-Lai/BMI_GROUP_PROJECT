@@ -1,0 +1,47 @@
+{
+  "context_version": "scaw-v2",
+  "rvne": {
+    "r": 0.9,
+    "s1": 0.9,
+    "s2": 0.3
+  },
+  "column_rvne": {
+    "r": 1.0,
+    "s1": 0.9,
+    "s2": 0.2
+  },
+  "context": {
+    "penalty_scale": 1.0
+  },
+  "rvne_tuning": {
+    "selection_criterion": "mean_auroc",
+    "dataset_sha256": "e869931955edc552323bacbe12d25fc8eef481937ce637ca13af717ea0eed1fa",
+    "calibration_grid_sha256": "4f3f9bb0b4bfba054db394c35deab8b1aa01e4a91273a61e5a8e00f31674331f",
+    "validation_seed_groups": [],
+    "test_seed_groups": [],
+    "validation_families": [
+      "PF00074",
+      "PF00156",
+      "PF00394",
+      "PF07732",
+      "PF08240"
+    ],
+    "validation_ids": [
+      "P61823_PF00074_30-147",
+      "P00492_PF00156_41-195",
+      "P25006_PF00394_214-364",
+      "P25006_PF07732_93-197",
+      "P11766_PF08240_32-159"
+    ],
+    "calibration_scores": {
+      "RVNE": {
+        "auroc": 0.7837192778508166,
+        "auprc": 0.29135791711985554
+      },
+      "SCAW-RVNE": {
+        "auroc": 0.7869699332248841,
+        "auprc": 0.3112606838535781
+      }
+    }
+  }
+}

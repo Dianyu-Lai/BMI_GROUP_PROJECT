@@ -15,8 +15,8 @@ from textwrap import wrap
 from time import perf_counter
 from typing import Iterable
 
-from rvne.src.msa_conservation import rvne_cli
-from rvne.src.msa_conservation.msa import AMINO_ACIDS, GAPS, Alignment, read_fasta, read_fasta_records
+from baseline.cli import main as score_main
+from baseline.msa import AMINO_ACIDS, GAPS, Alignment, read_fasta, read_fasta_records
 
 
 MAFFT_MODES = {
@@ -192,7 +192,7 @@ def run_comparison(args: argparse.Namespace) -> None:
             site_options = [*score_options, "--input", str(fasta), "--output", str(scores)]
             if args.method == "scaw-rvne":
                 site_options.extend(("--segments-output", str(results / f"{aligner}.segments.tsv")))
-            rvne_cli.main(site_options)
+            score_main(["score", *site_options])
             profiles[aligner] = reference_scores(alignment, reference_id, scores)
             details[aligner]["scored_reference_positions"] = sum(bool(site[2]) for site in profiles[aligner])
 

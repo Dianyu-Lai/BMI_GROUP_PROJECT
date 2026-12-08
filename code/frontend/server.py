@@ -19,9 +19,10 @@ from zipfile import BadZipFile, ZipFile
 
 FRONTEND = Path(__file__).resolve().parent
 CODE = FRONTEND.parent
-RVNE = CODE / "rvne"
+DATA = CODE / "data"
 MSA_ALIGNMENT = CODE / "msa_alignment"
 SCAW_RESULTS = CODE / "benchmark" / "results" / "scaw_revision"
+BENCHMARK_INPUTS = DATA / "benchmark" / "fresh_inputs.zip"
 FROZEN = SCAW_RESULTS / "parameters.json"
 # The report also archives legacy cohorts and metrics calibrated on legacy families.
 BENCHMARK_COHORT = "fresh_indelible"
@@ -51,16 +52,17 @@ SYNTHETIC_EXAMPLES = {
     "pattern-d-gaps": ("Pattern D – Three rates with indels", 81106),
 }
 FASTA_EXAMPLES = {
-    "small-alignment": ("Small practice alignment", "aligned", RVNE / "data" / "examples" / "small_alignment.fasta"),
-    "globins": ("UniProt globins · Unaligned", "unaligned", MSA_ALIGNMENT / "data" / "real" / "globins.fasta"),
+    "small-alignment": ("Small practice alignment", "aligned", DATA / "example" / "small_alignment.fasta"),
+    "globins-mafft": ("UniProt globins · MAFFT aligned", "aligned", DATA / "example" / "globins_mafft.fasta"),
+    "globins": ("UniProt globins · Unaligned", "unaligned", DATA / "example" / "globins.fasta"),
 }
 
 sys.path.insert(0, str(CODE))
 
+from baseline.msa import read_fasta
+from baseline.scoring_methods.rvne import DEFAULT_PARAMETERS, RVNEParameters
 from frontend.generation import GenerationError, generate, generation_config, load_generation_options
 from msa_alignment import real_data
-from rvne.src.msa_conservation.msa import read_fasta
-from rvne.src.msa_conservation.scoring.rvne import DEFAULT_PARAMETERS, RVNEParameters
 from scaw_rvne.scaw import ContextParameters, context_from_settings
 
 
@@ -93,7 +95,7 @@ def source(path):
 
 def example_labels():
     try:
-        with ZipFile(SCAW_RESULTS / "fresh_inputs.zip") as archive:
+        with ZipFile(BENCHMARK_INPUTS) as archive:
             members = set(archive.namelist())
     except (OSError, BadZipFile):
         members = set()
@@ -105,7 +107,7 @@ def example_labels():
 def example(key):
     if key in SYNTHETIC_EXAMPLES:
         label, seed = SYNTHETIC_EXAMPLES[key]
-        with ZipFile(SCAW_RESULTS / "fresh_inputs.zip") as archive:
+        with ZipFile(BENCHMARK_INPUTS) as archive:
             fasta = archive.read(f"{seed}/alignment.fasta").decode("ascii")
             rows = csv.DictReader(StringIO(archive.read(f"{seed}/truth.tsv").decode("ascii")), delimiter="\t")
             truth = [{"position": int(row["position"]), "rate": float(row["rate"]),
@@ -261,7 +263,7 @@ def run_scoring(alignment, options, work):
     settings = work / "settings.json"
     real_data.write_fasta(fasta, alignment.ids, alignment.sequences)
     command = [
-        sys.executable, "-m", "rvne.src.msa_conservation.cli", "score", "--input", str(fasta),
+        sys.executable, "-m", "baseline.cli", "score", "--input", str(fasta),
         "--method", options["method"], "--max-gap", str(options["max_gap"]),
         "--output", str(scores), "--settings-output", str(settings),
     ]

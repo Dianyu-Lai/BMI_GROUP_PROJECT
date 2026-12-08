@@ -10,17 +10,19 @@ from zipfile import ZipFile
 
 import numpy as np
 
-from baseline.src.msa_conservation.msa import Alignment as BaselineAlignment
-from baseline.src.msa_conservation.scoring.baseline import score_alignment
-from baseline.src.msa_conservation.scoring.substitution import blosum62_integer_scores
-from rvne.src.msa_conservation.msa import henikoff_weights, read_fasta
-from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, score_reference, site_profiles
+from baseline.msa import henikoff_weights, read_fasta
+from baseline.scoring_methods.column_wise_scoring import score_alignment
+from baseline.scoring_methods.rvne import RVNEParameters, score_reference, site_profiles
+from baseline.scoring_methods.substitution import blosum62_integer_scores
 from .run_rvne_benchmark import summarize, write_tsv
 from .run_supplemental_benchmark import read_tsv
 from .rvne_evaluation import comparator_profiles, site_metrics
 
 
 COHORT = "fresh_indelible"
+BENCHMARK = Path(__file__).resolve().parent
+ARCHIVED_RESULTS = BENCHMARK / "results" / "scaw_revision"
+ARCHIVED_INPUTS = BENCHMARK.parent / "data" / "benchmark" / "fresh_inputs.zip"
 METRICS = ("auprc", "spearman", "auroc", "scored_fraction")
 COMPARATOR_IDS = {
     "Shannon": "shannon",
@@ -34,8 +36,7 @@ COMPARATOR_IDS = {
 
 def standalone_profiles(alignment, sites):
     """Use the baseline package's distinct-pair and adjusted-entropy scores."""
-    baseline_alignment = BaselineAlignment(alignment.ids, alignment.sequences)
-    columns = tuple(score_alignment(baseline_alignment, weights=henikoff_weights(alignment),
+    columns = tuple(score_alignment(alignment, weights=henikoff_weights(alignment),
                                     reference_baselines=True))
     matrix = blosum62_integer_scores()
     minimum, maximum = min(map(min, matrix)), max(map(max, matrix))
@@ -50,11 +51,14 @@ def standalone_profiles(alignment, sites):
             for method, profile in scores.items()}
 
 
-def compare(results):
+def compare(results, inputs=None):
+    if inputs is None:
+        inputs = (ARCHIVED_INPUTS if results.resolve() == ARCHIVED_RESULTS
+                  else results / "fresh_inputs.zip")
     settings = json.loads((results / "parameters.json").read_text(encoding="utf-8"))
     parameters = RVNEParameters(**settings["rvne"])
     rows = []
-    with ZipFile(results / "fresh_inputs.zip") as archive:
+    with ZipFile(inputs) as archive:
         def table(name):
             # New runs may use loose tables; the supplied report packs its details.
             if (results / name).is_file():
@@ -64,10 +68,10 @@ def compare(results):
 
         recorded = {row["seed"]: row for row in table("families.tsv")
                     if row["cohort"] == COHORT and row["method"] == "v2"}
-        inputs = {row["seed"]: row for row in table("inputs.tsv") if row["cohort"] == COHORT}
-        if not recorded or inputs.keys() != recorded.keys():
+        fingerprints = {row["seed"]: row for row in table("inputs.tsv") if row["cohort"] == COHORT}
+        if not recorded or fingerprints.keys() != recorded.keys():
             raise ValueError("Fresh family results and recorded inputs must contain the same seeds.")
-        for seed, fingerprint in inputs.items():
+        for seed, fingerprint in fingerprints.items():
             alignment = read_fasta(archive.read(f"{seed}/alignment.fasta").decode("ascii").splitlines())
             truth = list(csv.DictReader(StringIO(archive.read(f"{seed}/truth.tsv").decode("ascii")), delimiter="\t"))
             rates = np.array([float(site["rate"]) for site in truth])
@@ -98,8 +102,11 @@ def compare(results):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
+    parser.add_argument("--inputs", type=Path, help="override the fresh benchmark input ZIP")
+    parser.add_argument("--output", type=Path, help="override the baseline summary TSV path")
     args = parser.parse_args()
-    write_tsv(args.results / "baseline_summary.tsv", compare(args.results))
+    output = args.output if args.output is not None else args.results / "baseline_summary.tsv"
+    write_tsv(output, compare(args.results, args.inputs))
 
 
 if __name__ == "__main__":

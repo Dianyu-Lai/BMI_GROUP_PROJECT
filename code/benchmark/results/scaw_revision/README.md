@@ -38,11 +38,9 @@ These timings cover the SCAW context stage only.
 | `baseline_summary.tsv` | RVNE and column-only baselines on the same 12 INDELible inputs, using a shared mask and coverage multiplier. |
 | `parameters.json` | Study settings and method-specific decision thresholds. |
 | `runtime.tsv` | Context-stage timing measurements. |
-| `fresh_inputs.zip` | All simulation inputs and supporting result tables, organized as below. |
 
-The directory contains just these five data files and this README. The four
-loose data tables/settings files serve the browser directly; the archive holds
-the detailed evidence together:
+The [input archive](../../../data/benchmark/fresh_inputs.zip) under
+`data/benchmark/` holds the following simulation inputs and supporting tables.
 
 ```text
 fresh_inputs.zip
@@ -70,4 +68,4 @@ input archive, preserving the existing output layout. This compact arrangement
 applies to the supplied report. See the [benchmark workflow guide](../../README.md)
 for entry points, generation requirements and output retention.
 
-The [project guide](../../../../README.md#published-baselines) describes the standalone baselines. The results quantify recovery of simulated evolutionary-rate regimes; they do not establish accuracy on experimentally annotated functional sites or broad generalization across phylogenies and alignment errors.
+The [project guide](../../../README.md#published-baselines) describes the standalone baselines. The results quantify recovery of simulated evolutionary-rate regimes; they do not establish accuracy on experimentally annotated functional sites or broad generalization across phylogenies and alignment errors.

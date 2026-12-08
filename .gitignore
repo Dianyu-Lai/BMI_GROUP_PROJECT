@@ -7,3 +7,5 @@ __pycache__/
 /.venv/
 /.tools/indelible/
 /code/BMI3_Frontend_Demo_Prompt.md
+/.agents
+/code/data

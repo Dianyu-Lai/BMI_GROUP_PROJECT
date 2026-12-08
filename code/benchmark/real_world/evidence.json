@@ -1,0 +1,7 @@
+{
+  "direct_experiment": ["direct assay evidence", "experimental evidence"],
+  "structure": ["crystallography evidence", "nmr evidence", "electron microscopy evidence"],
+  "mutagenesis": ["inferred from mutant phenotype", "mutagenesis evidence"],
+  "computational": ["computational experiment", "biological system reconstruction (modelling)"],
+  "homology": ["multiple sequence alignment (conservation)", "sequence similarity evidence", "sequence alignment evidence"]
+}

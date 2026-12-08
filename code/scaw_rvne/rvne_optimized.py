@@ -5,7 +5,7 @@ from typing import Sequence
 
 import numpy as np
 
-from rvne.src.msa_conservation.scoring.rvne import (
+from baseline.scoring_methods.rvne import (
     DEFAULT_PARAMETERS, RVNEParameters, SiteProfiles, _background_eigenpairs,
     _spectral_entropy_terms, background, density, similarity,
 )

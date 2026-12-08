@@ -1,0 +1,37 @@
+{
+  "dataset": "csa_validation.zip",
+  "dataset_sha256": "8f0cb2f5a5ba3c3eae79d2f53cd5b19970a779e802dad835bd82b53096c4022a",
+  "validation_ids": [
+    "2nlr_A_hssp-filtered",
+    "1ab8_A_hssp-filtered",
+    "1sox_A_hssp-filtered",
+    "1ofd_A_hssp-filtered",
+    "1i6p_A_hssp-filtered",
+    "1djl_A_hssp-filtered",
+    "1alk_A_hssp-filtered",
+    "1elq_A_hssp-filtered",
+    "1dgs_A_hssp-filtered",
+    "1cz1_A_hssp-filtered",
+    "1rtf_B_hssp-filtered",
+    "1gdh_A_hssp-filtered",
+    "1cd5_A_hssp-filtered",
+    "1czf_A_hssp-filtered",
+    "1cb7_B_hssp-filtered",
+    "2ts1__hssp-filtered",
+    "1bqc_A_hssp-filtered",
+    "1i7q_B_hssp-filtered",
+    "1qj4_A_hssp-filtered",
+    "1oas_A_hssp-filtered",
+    "1p1x_B_hssp-filtered",
+    "1nsj__hssp-filtered",
+    "1xyz_A_hssp-filtered",
+    "1bh2__hssp-filtered"
+  ],
+  "context": {
+    "penalty_scale": 1.0
+  },
+  "maximum_gap": 0.3,
+  "score_rounding_places": 12,
+  "aggregation": "unweighted mean of MSA-level metrics",
+  "runner_sha256": "7aa0b6160e2475a6119a1787e839e2d579d7a080ddcf086916aae9a1db270298"
+}

@@ -1,0 +1,99 @@
+{
+  "manifest": "E:/BMI3/GROUPPJ/code/data/benchmark/scaw_expansion_v1/manifest.tsv",
+  "manifest_sha256": "aa76b7c26787013b173962f579a665934052221f3a56c5c09494c1193d9ed623",
+  "parameters": "benchmark/results/domain_retuning/real_parameters/parameters.json",
+  "parameters_sha256": "2ff54bfdd8241a756c199f91c280ab7fe4c178c2d9c805f6808e83920910634c",
+  "paper_rvne": {
+    "r": 0.8,
+    "s1": 0.8,
+    "s2": 0.8
+  },
+  "retuned_rvne": {
+    "r": 0.3,
+    "s1": 0.9,
+    "s2": 0.2
+  },
+  "scaw_rvne": {
+    "r": 0.3,
+    "s1": 0.9,
+    "s2": 0.3
+  },
+  "context_version": "scaw-v2",
+  "context": {
+    "penalty_scale": 1.0
+  },
+  "window_radius": 3,
+  "center_weight": 0.5,
+  "maximum_column_gap": 0.3,
+  "factorial": {
+    "A": [
+      false,
+      false
+    ],
+    "B": [
+      true,
+      false
+    ],
+    "C": [
+      false,
+      true
+    ],
+    "D": [
+      true,
+      true
+    ]
+  },
+  "threshold_protocol": "Youden J on pooled scorable validation columns per suite and method; highest cutoff breaks ties",
+  "tuning_seed_groups": {
+    "validation_seed_groups": [],
+    "test_seed_groups": [],
+    "eligible_validation_msas": 24,
+    "validation_msas": 24,
+    "eligible_case_ids": [
+      "2nlr_A_hssp-filtered",
+      "1ab8_A_hssp-filtered",
+      "1sox_A_hssp-filtered",
+      "1ofd_A_hssp-filtered",
+      "1i6p_A_hssp-filtered",
+      "1djl_A_hssp-filtered",
+      "1alk_A_hssp-filtered",
+      "1elq_A_hssp-filtered",
+      "1dgs_A_hssp-filtered",
+      "1cz1_A_hssp-filtered",
+      "1rtf_B_hssp-filtered",
+      "1gdh_A_hssp-filtered",
+      "1cd5_A_hssp-filtered",
+      "1czf_A_hssp-filtered",
+      "1cb7_B_hssp-filtered",
+      "2ts1__hssp-filtered",
+      "1bqc_A_hssp-filtered",
+      "1i7q_B_hssp-filtered",
+      "1qj4_A_hssp-filtered",
+      "1oas_A_hssp-filtered",
+      "1p1x_B_hssp-filtered",
+      "1nsj__hssp-filtered",
+      "1xyz_A_hssp-filtered",
+      "1bh2__hssp-filtered"
+    ],
+    "grid_size": 1331,
+    "column_rvne_validation_mean_auroc": 0.9203960949042336,
+    "rvne_validation_mean_auroc": 0.918820015362242
+  },
+  "bootstrap_seed": 2071,
+  "bootstrap_samples": 10000,
+  "tie_tolerance": 1e-12,
+  "python": "3.13.5",
+  "numpy": "2.5.2",
+  "source_sha256": {
+    "benchmark/generate_expansion.py": "74da0f785a7ac28da8f7f3fb5f7597e2b3fa3872b076b85ecc7398ac08d975e8",
+    "benchmark/run_expansion.py": "fe9cfbf72a90e787dca8420d9d404030a52d825bf4c9acdea85b250ce997f56b",
+    "benchmark/paired_statistics.py": "85614f48f18b0ff53bd19e1e384aabb7eba037d7b52d56a06919e87f2ef1a90b",
+    "benchmark/rvne_evaluation.py": "1c04a2c728e09a332e04aaecd22e3996f94a04eb03fe7435f350699344b68030",
+    "benchmark/metrics.py": "f1a0229e661cc1e89db9de4cc0ae2e3206418396df94729d56b1f2d99880d6c4",
+    "data_generation/indelible.py": "2d63cf4311ba9d087df6463640a57d8e27b5c3ce2a564ec6a61483b5e337d339",
+    "data_generation/rvne_simulation.py": "783d7303df1f1209578e30cb5f6397ec6d7ad11e07439ca26a2256501f1b5803",
+    "baseline/scoring_methods/rvne.py": "60ec545c7e83eb1d97bf30bde4cbf52b4d35548fbce6f9166397f2f1b1aeb8da",
+    "scaw_rvne/rvne_optimized.py": "7e3fc7faa6129dafc230b993a4b37e4d5d3b4867af43f8d6270edce96d1adec4",
+    "scaw_rvne/scaw.py": "e2115d0d756336471981825aaf2ea13d4f215fdc138245349670ca9e118897dc"
+  }
+}

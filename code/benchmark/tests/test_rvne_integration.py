@@ -10,21 +10,21 @@ from zipfile import ZipFile
 import numpy as np
 
 from benchmark.rvne_evaluation import average_precision, boundary_metrics, comparator_profiles, correlations
-from rvne.src.msa_conservation.cli import main
-from rvne.src.msa_conservation.msa import Alignment
-from rvne.src.msa_conservation.scoring.rvne import RVNEParameters, score_reference, site_profiles
+from baseline.cli import main
+from baseline.msa import Alignment
+from baseline.scoring_methods.rvne import RVNEParameters, score_reference, site_profiles
 
 
 class IntegrationTests(unittest.TestCase):
     def test_comparison_accepts_packed_and_loose_records(self):
-        from benchmark.compare_scaw_baselines import COHORT, compare
+        from benchmark.compare_scaw_baselines import ARCHIVED_INPUTS, ARCHIVED_RESULTS, COHORT, compare
 
-        source = Path(__file__).resolve().parents[1] / "results" / "scaw_revision"
-        packed = compare(source)
+        packed = compare(ARCHIVED_RESULTS)
         with TemporaryDirectory() as root:
             folder = Path(root)
-            for name in ("parameters.json", "fresh_inputs.zip"):
-                (folder / name).write_bytes((source / name).read_bytes())
+            for path in (ARCHIVED_RESULTS / "parameters.json", ARCHIVED_INPUTS):
+                (folder / path.name).write_bytes(path.read_bytes())
+            self.assertEqual(compare(folder, ARCHIVED_INPUTS), packed)
             with ZipFile(folder / "fresh_inputs.zip") as archive:
                 for name in ("families.tsv", "inputs.tsv"):
                     (folder / name).write_bytes(archive.read(f"details/{name}"))

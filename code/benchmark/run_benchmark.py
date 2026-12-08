@@ -9,9 +9,9 @@ from pathlib import Path
 from random import Random
 from time import perf_counter
 
-from baseline.src.msa_conservation.msa import Alignment
-from baseline.src.msa_conservation.scoring.baseline import score_alignment
-from baseline.src.msa_conservation.scoring.substitution import load_blosum62
+from baseline.msa import Alignment
+from baseline.scoring_methods.column_wise_scoring import score_alignment
+from baseline.scoring_methods.substitution import load_blosum62
 
 from benchmark.metrics import matched_pair_accuracy, roc_auc, select_threshold, sensitivity_specificity, spearman
 

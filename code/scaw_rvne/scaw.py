@@ -173,10 +173,16 @@ METHODS = ("uniform", "gaussian", "segmentation", "scaw")
 def contextual_scores(
     raw: np.ndarray, coverage: np.ndarray, method: str,
     params: ContextParameters = ContextParameters(),
+    *, segment_aware: bool | None = None, center_weighted: bool | None = None,
 ) -> ContextScores:
-    """Score a profile using one context method, preserving missing centers."""
+    """Score a profile, optionally controlling the two local-window mechanisms."""
     if method not in METHODS:
         raise ValueError(f"unknown context method: {method}")
+    local_window = method in ("uniform", "scaw")
+    if not local_window and (segment_aware is not None or center_weighted is not None):
+        raise ValueError("window options require the 'uniform' or 'scaw' method")
+    segmented = method in ("segmentation", "scaw") if segment_aware is None else segment_aware
+    weighted_center = method == "scaw" if center_weighted is None else center_weighted
     intervals = WeightedIntervals(raw, coverage)
     length = len(raw)
     estimates = np.full(length, np.nan)
@@ -184,7 +190,7 @@ def contextual_scores(
     support = np.zeros(length)
     width = np.zeros(length, dtype=int)
     segment_id = width.copy()
-    segments = segment_profile(intervals, params) if method in ("segmentation", "scaw") else ()
+    segments = segment_profile(intervals, params) if segmented else ()
     if not intervals.count[-1]:
         return ContextScores(estimates, estimates.copy(), width, variance, support, segment_id, segments)
     regions = segments or (intervals.segment(0, length),)
@@ -198,12 +204,12 @@ def contextual_scores(
             variance[positions] = segment.variance
             support[positions] = intervals.weight[segment.stop] - intervals.weight[segment.start]
             width[positions] = segment.stop - segment.start
-        elif method in ("uniform", "scaw"):
+        elif local_window:
             starts = np.maximum(positions - radius, segment.start)
             stops = np.minimum(positions + radius + 1, segment.stop)
             weights, means, errors = intervals.moments(starts, stops)
             estimates[positions] = intervals.center + means
-            if method == "scaw":
+            if weighted_center:
                 # Fixed 1/2 center + 1/2 coverage-weighted neighbors, following
                 # Capra & Singh's window heuristic with our boundary/mask rules.
                 neighbor_weight = weights - intervals.weights[positions]
